@@ -4,99 +4,174 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>크리스마스 카드가 도착했어요</title>
+<meta property="og:title" content="크리스마스 카드가 도착했어요">
+<meta property="og:description" content="우리 아이가 직접 코딩해서 만든 카드예요. 눌러서 열어 보세요.">
+<meta property="og:image" content="https://dlrka0131-cyber.github.io/christmas-card/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="theme-color" content="#16214a">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 @font-face { font-family: 'CookieRunBlack'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_twelve@1.0/CookieRunOTF-Black00.woff') format('woff'); }
 @font-face { font-family: 'Eohang'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2508-2@1.0/HakgyoansimEohangkkumigiB.woff2') format('woff2'); }
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; min-height: 100%; }
-body { font-family: 'Pretendard', sans-serif; background: var(--page, #1d2b5a); color: #fff; display: flex; flex-direction: column; align-items: center; padding: max(18px, env(safe-area-inset-top)) 14px 32px; }
-.from { font-family: 'CookieRunBlack'; font-size: clamp(18px, 5vw, 26px); margin: 4px 0 14px; text-align: center; color: var(--accent, #fff4c8); }
-.stage { position: relative; width: 100%; max-width: 760px; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.35); cursor: pointer; }
-.stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.t { font-family: 'CookieRunBlack'; }
-.h { font-family: 'Eohang'; }
-#cover { transition: transform .7s cubic-bezier(.5,0,.3,1), opacity .7s; transform-origin: 50% 50%; z-index: 2; }
-#cover.away { transform: scale(1.35); opacity: 0; pointer-events: none; }
-#cover .hint { animation: blink 1.4s ease-in-out infinite; }
-@keyframes blink { 50% { opacity: .45; } }
-.rise { transform-box: fill-box; transform-origin: 50% 100%; animation: rise 1s cubic-bezier(.3,1.45,.5,1) .35s both; }
-@keyframes rise { from { transform: translateY(170px) scale(.7); } }
-.flake { animation: fall linear infinite; }
-@keyframes fall { from { transform: translateY(-20px); } to { transform: translateY(300px); } }
-.letter { width: 100%; max-width: 560px; margin-top: 18px; background: #fffdf4; color: #4a3a30; border-radius: 16px; padding: 22px 22px 18px;
-  background-image: repeating-linear-gradient(transparent 0 37px, var(--line, #c9d6f0) 37px 39px); background-position: 0 58px;
-  box-shadow: 0 8px 24px rgba(0,0,0,.3); border: 3px solid #5b3b2e; font-family: 'Eohang'; font-size: clamp(19px, 5vw, 23px); line-height: 39px;
-  transform-origin: 50% 0; animation: pop .7s cubic-bezier(.3,1.5,.5,1) 1.5s both; }
-.letter h2 { margin: 0 0 6px; font-size: 1.1em; font-weight: normal; color: var(--ink, #2c4a8a); line-height: 1.6; }
-.letter .sig { text-align: right; color: var(--ink, #2c4a8a); }
-.letter p { margin: 0; white-space: pre-wrap; }
-@keyframes pop { from { transform: scale(.3) rotate(-6deg); opacity: 0; } }
-.again { margin-top: 18px; border: 0; border-radius: 999px; padding: 11px 22px; font: 700 15px 'Pretendard'; background: rgba(0,0,0,.25); color: #fff; animation: pop .5s 2.4s both; }
-.tip { margin-top: 12px; font-size: 13px; opacity: .7; text-align: center; }
+body { font-family: 'Pretendard', sans-serif; color: #fff; overflow-x: hidden;
+  background: radial-gradient(120% 70% at 50% 0%, var(--page2) 0%, var(--page) 60%) fixed, var(--page);
+  display: flex; flex-direction: column; align-items: center; padding: max(20px, env(safe-area-inset-top)) 16px 40px; }
+.sky { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.sky i { position: absolute; top: -12px; border-radius: 50%; background: #fff; animation: drop linear infinite; }
+@keyframes drop { to { transform: translate3d(var(--dx), 105vh, 0); } }
+main { position: relative; z-index: 1; width: 100%; max-width: 760px; display: flex; flex-direction: column; align-items: center; }
+
+.head { text-align: center; margin: 4px 0 26px; }
+.ribbon { display: inline-block; position: relative; background: #d9443f; color: #fff7e0; font: 13px 'CookieRunBlack'; letter-spacing: 1px; padding: 6px 22px; margin-bottom: 10px; }
+.ribbon::before, .ribbon::after { content: ''; position: absolute; top: 0; border: 15px solid #b8322f; border-width: 15px 10px; }
+.ribbon::before { left: -18px; border-left-color: transparent; }
+.ribbon::after { right: -18px; border-right-color: transparent; }
+.from { font: clamp(22px, 6.4vw, 32px)/1.3 'CookieRunBlack'; color: var(--accent); text-shadow: 0 3px 0 rgba(0,0,0,.25); word-break: keep-all; }
+.from .who { color: #ffd34d; }
+
+.frame { position: relative; width: 100%; padding: 10px; border-radius: 22px; background: linear-gradient(145deg, #fff7e3, #f1dfb7);
+  box-shadow: 0 18px 40px rgba(0,0,0,.4), inset 0 0 0 3px #e2c47c; }
+.frame::after { content: ''; position: absolute; inset: 5px; border-radius: 18px; border: 1.5px dashed #c9a24c; pointer-events: none; }
+.bow { position: absolute; left: 50%; top: -30px; width: 92px; transform: translateX(-50%); z-index: 3; filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); }
+.holly { position: absolute; width: 54px; z-index: 3; bottom: -14px; }
+.holly.l { left: -12px; transform: rotate(-20deg); } .holly.r { right: -12px; transform: scaleX(-1) rotate(-20deg); }
+.screen { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #0d1530; }
+#stage { width: 100%; height: 100%; display: block; touch-action: manipulation; cursor: pointer; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 700 15px 'Pretendard'; background: #16214a; }
+
+.tip { margin-top: 20px; display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.35);
+  padding: 9px 18px; border-radius: 99px; font-weight: 700; font-size: 15px; animation: blink 1.6s ease-in-out infinite; }
+.tip svg { width: 18px; height: 20px; }
+@keyframes blink { 50% { opacity: .5; transform: scale(.97); } }
+
+.letter { position: relative; width: 100%; max-width: 580px; margin-top: 30px; color: #4a3a30; background: #fffdf5; border-radius: 18px; padding: 24px 22px 20px;
+  background-image: repeating-linear-gradient(transparent 0 38px, var(--line) 38px 40px); background-position: 0 66px;
+  box-shadow: 0 14px 34px rgba(0,0,0,.35); border: 3px solid #5b3b2e; font-family: 'Eohang'; font-size: clamp(19px, 5.2vw, 23px); line-height: 40px;
+  transform-origin: 50% 0; animation: pop .8s cubic-bezier(.3,1.5,.5,1) both; }
+.letter h2 { margin: 0 0 8px; padding-right: 74px; font-size: 1.12em; font-weight: normal; color: var(--ink); line-height: 1.5; }
+.letter p { margin: 0; white-space: pre-wrap; word-break: keep-all; }
+.sig { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 6px; color: var(--ink); }
+.sig img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 0 0 2px #5b3b2e; }
+.stamp { position: absolute; right: 14px; top: -18px; width: 66px; transform: rotate(8deg); filter: drop-shadow(0 3px 3px rgba(0,0,0,.2)); }
+@keyframes pop { from { transform: scale(.4) rotate(-5deg); opacity: 0; } }
+.again { margin-top: 22px; border: 0; border-radius: 99px; padding: 12px 24px; font: 800 15px 'Pretendard'; background: #fff; color: var(--page); box-shadow: 0 4px 0 rgba(0,0,0,.25); animation: pop .5s .6s both; }
+.made { margin-top: 22px; font-size: 12px; opacity: .6; text-align: center; }
+.err { margin-top: 30px; text-align: center; font-size: 17px; line-height: 1.7; }
 [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<div class="from" id="from"></div>
-<div class="stage" id="stage"></div>
-<div class="tip" id="tip">카드를 눌러서 열어 보세요</div>
-<div id="after" hidden></div>
+<div class="sky" id="sky"></div>
+<main>
+  <div class="head"><div class="ribbon">MERRY CHRISTMAS</div><div class="from" id="from">크리스마스 카드가 도착했어요</div></div>
+  <div class="frame">
+    <svg class="bow" viewBox="0 0 120 70"><path d="M60 34C40 8 8 4 10 26c1 16 26 18 50 8z" fill="#e0443e" stroke="#8e2522" stroke-width="3" stroke-linejoin="round"/><path d="M60 34c20-26 52-30 50-8-1 16-26 18-50 8z" fill="#e0443e" stroke="#8e2522" stroke-width="3" stroke-linejoin="round"/><path d="M24 20q14-6 30 10M96 20q-14-6-30 10" fill="none" stroke="#ff8a80" stroke-width="3" stroke-linecap="round"/><path d="M54 36l-14 30 10-3 6 7 4-32zM66 36l14 30-10-3-6 7-4-32z" fill="#c8312c" stroke="#8e2522" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="34" r="9" fill="#ff5a4f" stroke="#8e2522" stroke-width="3"/></svg>
+    <svg class="holly l" viewBox="0 0 60 50"><g id="holly"><path d="M30 30C20 30 8 22 4 10c8 4 12 0 16 6 2-6 8-6 10 0 0 6 2 10 0 14z" fill="#3f9b5a" stroke="#1f5c33" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 30c8-6 22-8 26-20-8 2-10-2-16 2 0-6-6-8-10-2-2 6-2 12 0 20z" fill="#4fb36a" stroke="#1f5c33" stroke-width="2.5" stroke-linejoin="round"/><circle cx="26" cy="34" r="6" fill="#e0443e" stroke="#8e2522" stroke-width="2"/><circle cx="36" cy="36" r="6" fill="#e0443e" stroke="#8e2522" stroke-width="2"/><circle cx="31" cy="42" r="6" fill="#e0443e" stroke="#8e2522" stroke-width="2"/></g></svg>
+    <svg class="holly r" viewBox="0 0 60 50"><use href="#holly"/></svg>
+    <div class="screen"><canvas id="stage"></canvas><div class="loading" id="loading">카드를 가져오고 있어요…</div></div>
+  </div>
+  <div class="tip" id="tip" hidden><svg viewBox="0 0 48 56"><path d="M17 4c2.6 0 4.6 2 4.6 4.6v17.2l1.6-.4V20c0-2.5 2-4.4 4.4-4.4s4.4 2 4.4 4.4v5.4l1.2-.2v-2.4c0-2.4 2-4.3 4.3-4.3s4.3 2 4.3 4.3v14.6C41.8 48 35 54 26.6 54h-2.4c-6 0-10.4-2.6-13.6-7.6L4.4 36.8c-1.4-2.2-.8-5 1.4-6.4 2-1.2 4.6-.8 6 1l2.6 3.2V8.6C14.4 6 16.4 4 17 4z" fill="#fff"/></svg>카드를 눌러서 열어 보세요</div>
+  <div id="after" hidden></div>
+  <div class="err" id="err" hidden></div>
+  <div class="made">도토리 코딩 · 블록 코딩으로 직접 만든 카드예요</div>
+</main>
 
-<script src="art.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="engine/js/assets.js?v=1"></script>
+<script src="engine/js/assets2.js?v=1"></script>
+<script src="engine/js/stage.js?v=1"></script>
+<script src="engine/js/runtime.js?v=1"></script>
+<script src="art.js?v=2"></script>
+<script src="cardart.js?v=1"></script>
+<script src="store.js?v=1"></script>
 <script>
-// 시험용 카드 데이터 (나중에는 학생이 저장한 카드를 불러옴)
-const q = new URLSearchParams(location.search);
-const card = {
-  design: q.get('d') || 'night',
-  name: '하은',
-  msg: '엄마 아빠랑 캠핑 가서 마시멜로 구울 때 제일 행복해요!\n내년엔 내가 설거지 해 줄게요.',
-};
-const THEME = {
-  night: { page: '#16214a', accent: '#fff4c8', ink: '#2c4a8a', line: '#d3def3', suit: '#d9443f', gift: ['#ffd34d', '#d9443f'],
-           cover: () => n_cover, scene: s => nightBg() + s(170, 112) },
-  room:  { page: '#7a1f1d', accent: '#fff8ea', ink: '#b8322f', line: '#f0d8ba', suit: '#3f9b5a', hat: '#d9443f', gift: ['#4fb3ff', '#ffd34d'],
-           cover: () => r_cover, scene: s => roomBg() + fireplace(20) + s(250, 114) },
-  sky:   { page: '#2a1b52', accent: '#fff3cf', ink: '#5a3a96', line: '#e3d6f3', suit: '#d9443f', gift: ['#b48cff', '#ffd34d'],
-           cover: () => s_cover, scene: s => skyBg() + s(130, 110) },
-  candy: { page: '#ff8fab', accent: '#fff', ink: '#c25a33', line: '#ffd6e0', suit: '#ff5c86', gift: ['#8fd3ff', '#ff5c86'],
-           cover: () => g_cover, scene: s => candyBg() + s(190, 112) },
-};
-const T = THEME[card.design] || THEME.night;
-const R = document.documentElement.style;
-R.setProperty('--page', T.page); R.setProperty('--accent', T.accent); R.setProperty('--ink', T.ink); R.setProperty('--line', T.line);
-const hasB = n => { const c = n.charCodeAt(n.length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 > 0; };
-document.getElementById('from').textContent = `${card.name}${hasB(card.name) ? '이가' : '가'} 보낸 크리스마스 카드`;
+(async function () {
+  const $ = s => document.querySelector(s);
+  const q = new URLSearchParams(location.search);
+  { let h = ''; for (let i = 0; i < 40; i++) { const r = 2 + Math.random() * 4, d = 7 + Math.random() * 9;
+      h += `<i style="left:${Math.random() * 100}%;width:${r}px;height:${r}px;opacity:${.35 + Math.random() * .5};--dx:${(Math.random() * 60 - 30).toFixed(0)}px;animation-duration:${d}s;animation-delay:-${(Math.random() * d).toFixed(1)}s"></i>`; }
+    $('#sky').innerHTML = h; }
 
-function fallingSnow(n) {
-  seed = 99; let s = '';
-  for (let i = 0; i < n; i++) {
-    const d = (5 + rnd() * 6).toFixed(1);
-    s += `<circle class="flake" cx="${(rnd() * 480).toFixed(0)}" cy="-10" r="${(1.4 + rnd() * 2.6).toFixed(1)}" fill="#fff" opacity="${(.6 + rnd() * .4).toFixed(2)}" style="animation-duration:${d}s;animation-delay:-${(rnd() * d).toFixed(1)}s"/>`;
+  // 카드 불러오기: ?c=카드번호 (학생 작품) / ?d=디자인 (예시)
+  let card;
+  try {
+    if (q.get('c')) card = await STORE.get(q.get('c'));
+    else {
+      const demo = await (await fetch('demo.json')).json();
+      card = { design: q.get('d') || 'night', name: '하은', face: '', msg: '엄마 아빠랑 캠핑 가서 마시멜로 구울 때 제일 행복해요! 내년엔 내가 설거지 해 줄게요.', project: JSON.stringify(demo) };
+    }
+  } catch (e) { console.warn(e); }
+  if (!card) { $('#loading').textContent = '카드를 찾을 수 없어요'; $('#err').hidden = false; $('#err').innerHTML = '주소가 맞는지 확인해 주세요.<br>문제가 계속되면 선생님께 알려 주세요.'; return; }
+
+  const T = CARD.THEME[card.design] || CARD.THEME.night;
+  const R = document.documentElement.style;
+  R.setProperty('--page', T.page); R.setProperty('--page2', T.page2); R.setProperty('--accent', T.accent); R.setProperty('--ink', T.ink); R.setProperty('--line', T.line);
+  document.querySelector('meta[name=theme-color]').content = T.page;
+  const hasB = n => { const c = n.charCodeAt(n.length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 > 0; };
+  const nm = card.name || '우리 아이';
+  $('#from').innerHTML = `<span class="who"></span>${hasB(nm) ? '이가' : '가'} 보낸<br>크리스마스 카드`;
+  $('.who').textContent = nm;
+
+  await CARD.build({ design: card.design, face: card.face || null, name: card.name, msg: card.msg });
+  await loadAssets();
+  const proj = JSON.parse(card.project || '{}');
+
+  // 엔진에 필요한 만큼만 있는 작은 app
+  const app = {
+    objects: [], scenes: proj.scenes && proj.scenes.length ? proj.scenes : [{ id: 's1', name: '장면 1' }], scene: 's1',
+    running: false, vars: { score: 0 }, selectedId: null,
+    find: id => app.objects.find(o => o.id === id),
+    view: () => { const s = app.running && app.runtime.scene ? app.runtime.scene : app.scene; return app.objects.filter(o => o.scene === s); },
+    select() {}, changed() {}
+  };
+  const fresh = () => (proj.objects || CARD.initialObjects()).filter(o => ASSETS[o.asset]).map(o => ({ ...o, effects: { ...(o.effects || { color: 0, brightness: 0, transparency: 0 }) } }));
+  app.objects = fresh(); app.scene = app.scenes[0].id;
+  app.stage = new Stage($('#stage'), app);
+  app.runtime = new Runtime(app);
+  window.cardApp = app;
+
+  let shown = false, clickAt = 0, openAt = 0;
+  function play() {
+    shown = false; clickAt = 0; openAt = 0; $('#after').hidden = true; $('#after').innerHTML = '';
+    if (app.running) app.runtime.stop();
+    app.objects = fresh();
+    app.running = true; app.runtime.start();
+    $('#tip').hidden = false;
   }
-  return s;
-}
-const stage = document.getElementById('stage');
-function showCover() {
-  stage.innerHTML = T.cover().replace('<svg ', '<svg id="cover" ').replace(/<rect x="170" y="232"/, '<g class="hint"><rect x="170" y="232"').replace(/(눌러서 열어 보세요<\/text>)/, '$1</g>');
-  document.getElementById('after').hidden = true;
-  document.getElementById('tip').hidden = false;
-  stage.onclick = openCard;
-}
-function openCard() {
-  stage.onclick = null;
-  const santa = (x, y) => `<g class="rise">${me(x, y, T.suit, '#fff', T.hat || T.suit, { gift: T.gift })}</g>`;
-  stage.insertAdjacentHTML('afterbegin', svg(T.scene(santa) + fallingSnow(45)));
-  document.getElementById('cover').classList.add('away');
-  setTimeout(() => document.getElementById('cover')?.remove(), 800);
-  document.getElementById('tip').hidden = true;
-  const after = document.getElementById('after');
-  after.innerHTML = `<div class="letter"><h2>사랑하는 엄마 아빠에게</h2><p></p><div class="sig">- ${card.name} 올림</div></div>
-    <div style="text-align:center"><button class="again" onclick="showCover()">처음부터 다시 보기</button></div>`;
-  after.querySelector('p').textContent = card.msg;
-  after.hidden = false;
-}
-showCover();
+  function showLetter() {
+    if (shown) return; shown = true; $('#tip').hidden = true;
+    const a = $('#after');
+    a.innerHTML = `<div class="letter">
+      <svg class="stamp" viewBox="0 0 80 96"><path d="M4 4h72v88H4z" fill="#fff" stroke="#d9c7a0" stroke-width="2" stroke-dasharray="4 3"/><rect x="11" y="11" width="58" height="74" rx="3" fill="${T.page}"/><path d="M40 22l14 24h-8l12 20H22l12-20h-8z" fill="#4fb36a" stroke="#1f5c33" stroke-width="2" stroke-linejoin="round"/><rect x="36" y="66" width="8" height="8" fill="#9a6a44"/><polygon points="40,14 42.5,19.5 48,20 44,24 45,29.5 40,26.5 35,29.5 36,24 32,20 37.5,19.5" fill="#ffd34d"/><circle cx="32" cy="48" r="2.4" fill="#ff5c5c"/><circle cx="47" cy="56" r="2.4" fill="#ffd34d"/><text x="40" y="82" text-anchor="middle" font-family="Pretendard" font-weight="800" font-size="8" fill="#fff">2026</text></svg>
+      <h2>사랑하는 엄마 아빠에게</h2><p></p><div class="sig"><span></span></div></div>
+      <div style="text-align:center"><button class="again" id="again">처음부터 다시 보기</button></div>`;
+    a.querySelector('p').textContent = card.msg || '';
+    a.querySelector('.sig span').textContent = `- ${nm} 올림`;
+    if (card.face) { const im = new Image(); im.src = card.face; im.alt = ''; a.querySelector('.sig').appendChild(im); }
+    a.hidden = false;
+    $('#again').onclick = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); play(); };
+    setTimeout(() => a.querySelector('.letter').scrollIntoView({ behavior: 'smooth', block: 'center' }), 500);
+  }
+  // 카드가 열렸는지 지켜보기 (신호 코드가 없는 카드는 표지를 누르면 대신 열어 줌)
+  setInterval(() => {
+    if (!app.running || shown) return;
+    const log = app.runtime.log, now = performance.now();
+    if (log.some(e => e.type === 'signal')) { if (!openAt) openAt = now; if (now - openAt > 2600) showLetter(); return; }
+    if (log.some(e => e.type === 'click')) {
+      if (!clickAt) clickAt = now;
+      if (now - clickAt > 700) {
+        for (const o of app.objects) o.visible = o.asset !== 'card_cover';
+        log.push({ type: 'signal', sig: 'open' }); app.stage.dirty = true;
+      }
+    }
+  }, 100);
+
+  $('#loading').remove();
+  play();
+})();
 </script>
 </body>
 </html>

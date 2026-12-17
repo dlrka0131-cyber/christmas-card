@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>크리스마스 카드 모아보기 (선생님)</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+@font-face { font-family: 'CookieRunBlack'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_twelve@1.0/CookieRunOTF-Black00.woff') format('woff'); }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Pretendard', sans-serif; background: #f6f1e7; color: #3b2f27; }
+header { background: #1f4d3a; color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 16px; }
+header h1 { font: 24px 'CookieRunBlack'; margin: 0; }
+header .sp { flex: 1; }
+button { font-family: inherit; cursor: pointer; border: 0; border-radius: 10px; font-weight: 700; }
+.ghost { background: rgba(255,255,255,.15); color: #fff; padding: 8px 14px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.login { max-width: 360px; margin: 80px auto; background: #fff; border-radius: 18px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,.08); display: grid; gap: 12px; }
+.login input { font: 600 17px 'Pretendard'; padding: 10px 14px; border: 2px solid #e5dccb; border-radius: 10px; }
+.login button { background: #e0443e; color: #fff; padding: 12px; font-size: 17px; }
+.err { color: #c0392b; min-height: 1.2em; font-size: 14px; }
+.bar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+.bar select { font: 700 16px 'Pretendard'; padding: 8px 12px; border-radius: 10px; border: 2px solid #e5dccb; }
+.bar .cnt { color: #7a6a5a; }
+.bar .danger { margin-left: auto; background: #fff; color: #c0392b; border: 2px solid #f0c9c4; padding: 8px 14px; }
+.tpl { width: 100%; font: 15px/1.5 'Pretendard'; padding: 10px 12px; border-radius: 10px; border: 2px solid #e5dccb; resize: vertical; }
+.tpl-l { font-size: 14px; color: #7a6a5a; margin: 14px 0 4px; display: block; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.05); margin-top: 16px; }
+th, td { padding: 10px 12px; border-bottom: 1px solid #f0e8da; text-align: left; vertical-align: middle; }
+th { background: #faf5ea; font-size: 13px; color: #7a6a5a; }
+td.face img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; display: block; }
+td.msg { max-width: 360px; color: #6a5a4a; font-size: 14px; }
+td .b { padding: 7px 12px; margin-right: 4px; }
+.copy { background: #ffd34d; color: #5b3b00; } .open { background: #e8f1ff; color: #2c4a8a; } .del { background: #fff; color: #c0392b; border: 1.5px solid #f0c9c4 !important; }
+.copy.done { background: #3f9b5a; color: #fff; }
+.empty { text-align: center; padding: 50px; color: #9a8a7a; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header><h1>크리스마스 카드 모아보기</h1><span class="sp"></span><button class="ghost" id="btnOut" hidden>로그아웃</button></header>
+
+<div class="login" id="loginBox">
+  <b>선생님 로그인</b>
+  <input id="inUser" placeholder="이름" value="김정이" autocomplete="username">
+  <input id="inPw" type="password" placeholder="비밀번호" autocomplete="current-password">
+  <button id="btnIn">로그인</button>
+  <div class="err" id="err"></div>
+</div>
+
+<div class="wrap" id="panel" hidden>
+  <div class="bar">
+    <select id="selCls"></select>
+    <span class="cnt" id="cnt"></span>
+    <button class="danger" id="btnDelAll">이 반 카드 모두 지우기</button>
+  </div>
+  <label class="tpl-l">보낼 문자 (이름·주소는 자동으로 바뀌어요)</label>
+  <textarea class="tpl" id="tpl" rows="3">[도토리 코딩] {이름}이가 수업 시간에 직접 코딩해서 만든 크리스마스 카드예요. 눌러서 열어 보세요!
+{주소}</textarea>
+  <table><thead><tr><th>번호</th><th></th><th>이름</th><th>편지</th><th>디자인</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="store.js?v=1"></script>
+<script>
+const $ = s => document.querySelector(s);
+const DESIGN = { night: '눈 오는 밤', room: '따뜻한 거실', sky: '썰매 하늘', candy: '진저브레드' };
+const auth = STORE.auth();
+let cards = [];
+const hasB = n => { const c = n.charCodeAt(n.length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 > 0; };
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const link = id => new URL('view.html?c=' + id, location.href).href;
+function text(c) {
+  const n = c.name || '';
+  return $('#tpl').value.replace(/\{이름\}이가/g, n + (hasB(n) ? '이가' : '가')).replace(/\{이름\}/g, n).replace(/\{주소\}/g, link(c.id));
+}
+$('#btnIn').onclick = async () => {
+  $('#err').textContent = '';
+  try { await auth.signInWithEmailAndPassword($('#inUser').value.trim() + '@turtle-coding.local', $('#inPw').value); }
+  catch (e) { $('#err').textContent = '로그인하지 못했어요. 이름과 비밀번호를 확인해 주세요.'; }
+};
+$('#inPw').onkeydown = e => { if (e.key === 'Enter') $('#btnIn').click(); };
+$('#btnOut').onclick = () => auth.signOut();
+auth.onAuthStateChanged(async u => {
+  $('#loginBox').hidden = !!u; $('#panel').hidden = !u; $('#btnOut').hidden = !u;
+  if (u) await load();
+});
+async function load() {
+  try { cards = await STORE.list(); } catch (e) { $('#rows').innerHTML = `<tr><td colspan="6" class="empty">카드를 불러오지 못했어요 (${esc(e.code)})</td></tr>`; return; }
+  const cls = [...new Set(cards.map(c => c.cls))].sort((a, b) => a - b);
+  const keep = $('#selCls').value;
+  $('#selCls').innerHTML = cls.map(c => `<option value="${c}">${c}반</option>`).join('') || '<option value="">아직 없음</option>';
+  if (cls.map(String).includes(keep)) $('#selCls').value = keep;
+  render();
+}
+function render() {
+  const cl = +$('#selCls').value;
+  const list = cards.filter(c => c.cls === cl).sort((a, b) => a.no - b.no);
+  $('#cnt').textContent = `${list.length}장`;
+  $('#rows').innerHTML = list.length ? list.map(c => `<tr data-id="${c.id}">
+    <td><b>${c.no}번</b></td><td class="face">${c.face ? `<img src="${c.face}" alt="">` : ''}</td><td>${esc(c.name)}</td>
+    <td class="msg">${esc(c.msg)}</td><td>${DESIGN[c.design] || ''}</td>
+    <td style="white-space:nowrap"><button class="b copy">문자 복사</button><button class="b open">열어 보기</button><button class="b del">지우기</button></td></tr>`).join('')
+    : '<tr><td colspan="6" class="empty">아직 보낸 카드가 없어요</td></tr>';
+}
+$('#selCls').onchange = render;
+$('#rows').onclick = async e => {
+  const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+  const c = cards.find(x => x.id === tr.dataset.id);
+  if (e.target.classList.contains('copy')) { await navigator.clipboard.writeText(text(c)); e.target.textContent = '복사했어요'; e.target.classList.add('done'); }
+  if (e.target.classList.contains('open')) window.open(link(c.id), '_blank');
+  if (e.target.classList.contains('del') && confirm(`${c.no}번 ${c.name} 카드를 지울까요? 되돌릴 수 없어요.`)) { await STORE.remove(c.id); await load(); }
+};
+$('#btnDelAll').onclick = async () => {
+  const cl = +$('#selCls').value, list = cards.filter(c => c.cls === cl);
+  if (!list.length || !confirm(`${cl}반 카드 ${list.length}장을 모두 지울까요? 되돌릴 수 없어요.`)) return;
+  for (const c of list) await STORE.remove(c.id);
+  await load();
+};
+</script>
+</body>
+</html>

@@ -58,12 +58,13 @@ function me(cx, cy, suit, trim = '#fff', hat = suit, opt = {}) {
   const armL = `M${cx - 34} ${cy + 46} Q${cx - 54} ${cy + 60} ${cx - 60} ${cy + 86}`;
   const arm = d => `<path d="${d}" stroke="#5b3b2e" stroke-width="25" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${suit}" stroke-width="19.5" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${dark}" stroke-width="7" stroke-linecap="round" fill="none" opacity=".45" transform="translate(4 3)"/><path d="${d}" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".3" transform="translate(-5 -3)"/>`;
   const gx = cx - 78, gy = cy + 104;
-  const body = `
+  const defsS = `
   <defs>
    <radialGradient id="sb${k}" cx=".32" cy=".25" r=".9"><stop offset="0" stop-color="${shade(suit, .22)}"/><stop offset=".55" stop-color="${suit}"/><stop offset="1" stop-color="${dark}"/></radialGradient>
    <radialGradient id="sh${k}" cx=".3" cy=".3" r=".9"><stop offset="0" stop-color="${shade(hat, .24)}"/><stop offset=".6" stop-color="${hat}"/><stop offset="1" stop-color="${hatDark}"/></radialGradient>
    <clipPath id="cb${k}"><path d="${bodyD}"/></clipPath><clipPath id="ch${k}"><path d="${hatD}"/></clipPath>
-  </defs>
+  </defs>`;
+  const body = `
   <ellipse cx="${cx}" cy="${cy + 140}" rx="58" ry="7" fill="#000" opacity=".15"/>
   <!-- 장화 -->
   <path d="M${cx - 8} ${cy + 112} v14 q0 10 -10 10 h-20 q-10 0 -9 -8 q1 -7 11 -7 h4 v-9 Z" fill="#3a2a20" ${O2}/>
@@ -105,7 +106,9 @@ function me(cx, cy, suit, trim = '#fff', hat = suit, opt = {}) {
   <path d="M${cx - 40} ${cy - 58} C${cx - 26} ${cy - 64} ${cx - 8} ${cy - 60} ${cx + 4} ${cy - 50}" stroke="${shade(hat, -.45)}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
   ${fluff(lpts(cx - 48, cy - 25, cx + 48, cy - 25, 14), 9.5, trim)}
   ${fluff([[cx - 80, cy - 58], [cx - 90, cy - 50], [cx - 72, cy - 48], [cx - 84, cy - 40], [cx - 74, cy - 38], [cx - 81, cy - 49]], 7.5, trim)}`;
-  return `<g><g ${flip}>${body}</g>${face(cx, cy, r)}<g ${flip}>${hatSvg}</g></g>`;
+  if (opt.part === 'body') return `<g>${defsS}<g ${flip}>${body}</g></g>`;
+  if (opt.part === 'hat') return `<g>${defsS}<g ${flip}>${hatSvg}</g></g>`;
+  return `<g>${defsS}<g ${flip}>${body}</g>${face(cx, cy, r)}<g ${flip}>${hatSvg}</g></g>`;
 }
 function letter(x, y, w, h, paper, line, ink, rot, deco = '') {
   const L = [];
