@@ -33,10 +33,10 @@
   const LABEL = {
     when_signal: '카드 열기 신호를 받았을 때', send_signal: '카드 열기 신호 보내기',
     when_run: '시작하기 버튼을 클릭했을 때', when_object_click: '오브젝트를 클릭했을 때', when_key: '키를 눌렀을 때', when_scene_start: '장면이 시작되었을 때',
-    start_scene: '장면 시작하기', wait_secs: '초 기다리기', wait_val: '초 기다리기', move_to_obj: '위치로 이동하기', look_at: '쪽 바라보기', move_dir: '이동 방향으로 움직이기', add_op: '+', score_value: '점수', repeat_basic: '번 반복하기', repeat_forever: '계속 반복하기', repeat_until: '이 될 때까지 반복하기',
+    start_scene: '장면 시작하기', wait_secs: '몇 초 기다리기', wait_val: '초 기다리기', move_to_obj: '위치로 이동하기', look_at: '쪽 바라보기', move_dir: '이동 방향으로 움직이기', add_op: '+', score_value: '점수', repeat_basic: '번 반복하기', repeat_forever: '계속 반복하기', repeat_until: '이 될 때까지 반복하기',
     if_then: '만일 (이)라면', stop_code: '코드 멈추기', create_clone: '자신의 복제본 만들기', delete_clone: '이 복제본 삭제하기', when_clone_start: '복제본이 처음 생성되었을 때',
     move_xy_secs: '2 초 동안 위치로 이동하기', move_to_xy: 'x: y: 위치로 이동하기', change_x: 'x 좌표를 바꾸기', change_y: 'y 좌표를 바꾸기', rotate_by: '방향을 회전하기',
-    show: '모양 보이기', hide: '모양 숨기기', set_costume: '모양으로 바꾸기', change_size: '크기를 바꾸기', set_size: '크기를 정하기', add_effect: '효과 주기', erase_effects: '효과 모두 지우기',
+    show: '모양 보이기', hide: '모양 숨기기', set_costume: '다음 모양으로 바꾸기', change_size: '크기를 바꾸기', set_size: '크기를 정하기', add_effect: '효과 주기', erase_effects: '효과 모두 지우기',
     touching: '에 닿았는가?', key_pressed: '키가 눌러져 있는가?', compare: '10 > 10', random: '무작위 수', timer_value: '초시계 값', timer_ctl: '초시계 시작하기', change_score: '점수에 더하기'
   };
   const pill = type => `<span class="blk ${BLOCK_CAT[type]}">${LABEL[type]}</span>`;
@@ -157,8 +157,10 @@
         if (app.selectedId !== o.id) return { msg: `${who(o, '을', '를')} 눌러요.`, glow: ['item:' + o.id] };
         return null;
       };
-      return { ...step, msg: () => { const p = pre(); return p ? p.msg : step.msg(); }, glow: () => { const p = pre(); return p ? p.glow : step.glow(); } };
+      return { ...step, msg: () => { const p = pre(); return p ? p.msg : step.msg(); }, glow: () => { const p = pre(); return p ? p.glow : step.glow(); },
+        why: () => pre() ? '' : (typeof step.why === 'function' ? step.why() : step.why || '') };
     }
+    const WHY = t => t ? `<span class="why"><b>왜?</b> ${t}</span>` : '';
     // 블록 끌어 오기: 꾸러미 → 블록. 붙일 곳도 같이 빛난다
     function blk(getO, path, opt = {}) {
       const type = path[path.length - 1].split('?')[0].split('#')[0], cat = BLOCK_CAT[type];
@@ -175,7 +177,8 @@
       const check = opt.check || (path.length === 1 && opt.n ? () => hatCount(getO(), type) >= opt.n : () => !!P(getO(), ...path));
       return ensure(getO, {
         solve: () => solveBlk(getO(), path),
-        msg: () => app.openCat() === cat ? `${pill(type)} 블록을 ${where}` : `${opt.why ? opt.why + ' ' : ''}${C.CAT(cat)}${josa(CAT_NAMES[cat], '을', '를')} 눌러요.`,
+        msg: () => (app.openCat() === cat ? `${pill(type)} 블록을 ${where}` : `${C.CAT(cat)}${josa(CAT_NAMES[cat], '을', '를')} 눌러요.`),
+        why: () => app.openCat() === cat ? opt.why : '',
         check,
         glow: () => { if (opt.noGlow) return []; if (app.openCat() !== cat) return ['cat:' + cat]; const g = [...dest(), 'block:' + type]; g.soft = true; return g; }
       });
@@ -184,7 +187,8 @@
     function num(getO, path, name, value, opt = {}) {
       return ensure(getO, {
         solve: () => setF(getO(), P(getO(), ...path), name, value),
-        msg: () => `${opt.what ? opt.what + ' ' : ''}숫자를 <b>${value}</b>${ro(value)} 바꿔요.${opt.why ? ' ' + opt.why : ''}`,
+        msg: () => `${opt.what ? opt.what + ' ' : ''}숫자를 <b>${value}</b>${ro(value)} 바꿔요.`,
+        why: opt.why,
         check: () => getNum(P(getO(), ...path), name) === value,
         glow: () => { if (opt.noGlow) return []; const b = P(getO(), ...path); const s = b && numSlot(b, name); return s ? ['bfield:' + s] : []; }
       });
@@ -205,10 +209,11 @@
       });
     }
     // 무작위 수 범위 두 칸
-    function range(getO, path, a, b) {
+    function range(getO, path, a, b, why) {
       return ensure(getO, {
         solve: () => { const r = P(getO(), ...path); setF(getO(), r, 'A', a); setF(getO(), r, 'B', b); },
         msg: () => `숫자를 <b>${a}</b>부터 <b>${b}</b>${ro(b)} 바꿔요.`,
+        why,
         check: () => { const r = P(getO(), ...path); return !!r && getNum(r, 'A') === a && getNum(r, 'B') === b; },
         glow: () => { const r = P(getO(), ...path); if (!r) return []; const g = []; if (getNum(r, 'A') !== a) g.push('bfield:' + r.id + '.A'); if (getNum(r, 'B') !== b) g.push('bfield:' + r.id + '.B'); return g; }
       });

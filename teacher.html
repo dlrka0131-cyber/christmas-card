@@ -34,6 +34,30 @@ td .b { padding: 7px 12px; margin-right: 4px; }
 .copy { background: #ffd34d; color: #5b3b00; } .open { background: #e8f1ff; color: #2c4a8a; } .del { background: #fff; color: #c0392b; border: 1.5px solid #f0c9c4 !important; }
 .copy.done { background: #3f9b5a; color: #fff; }
 .empty { text-align: center; padding: 50px; color: #9a8a7a; }
+.views { display: flex; background: #fff; border: 2px solid #e5dccb; border-radius: 12px; overflow: hidden; }
+.views button { background: #fff; color: #7a6a5a; padding: 8px 14px; border-radius: 0; }
+.views button.on { background: #1f4d3a; color: #fff; }
+.gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; margin-top: 16px; }
+.tile { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.07); display: flex; flex-direction: column; }
+.thumb { position: relative; aspect-ratio: 16 / 10; cursor: pointer; display: grid; place-items: center; color: #fff; overflow: hidden; }
+.thumb::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 20% 20%, rgba(255,255,255,.25) 0 2px, transparent 3px) 0 0 / 26px 26px; }
+.thumb .ph { width: 86px; height: 86px; border-radius: 50%; border: 4px solid #fff; object-fit: cover; background: #fff; box-shadow: 0 4px 10px rgba(0,0,0,.25); position: relative; z-index: 1; }
+.thumb .no { position: absolute; left: 10px; top: 10px; z-index: 1; background: #fff; color: #1f4d3a; font-weight: 800; font-size: 15px; padding: 3px 10px; border-radius: 99px; }
+.thumb .play { position: absolute; right: 10px; bottom: 10px; z-index: 1; background: rgba(255,255,255,.92); color: #1f4d3a; font-weight: 800; font-size: 13px; padding: 5px 11px; border-radius: 99px; }
+.tile .info { padding: 10px 14px 4px; }
+.tile .nm { font-weight: 800; font-size: 17px; }
+.tile .ms { color: #6a5a4a; font-size: 13.5px; line-height: 1.45; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 39px; }
+.tile .acts { display: flex; gap: 6px; padding: 10px 14px 14px; }
+.tile .acts .b { flex: 1; padding: 8px 6px; }
+.modal { position: fixed; inset: 0; background: rgba(20,25,22,.75); z-index: 50; display: flex; align-items: center; justify-content: center; gap: 22px; }
+.phone { width: 390px; height: min(800px, calc(100vh - 90px)); margin-top: 40px; background: #111; border-radius: 34px; padding: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.5); position: relative; }
+.phone iframe { width: 100%; height: 100%; border: 0; border-radius: 24px; background: #fff; }
+.phone .cap { position: absolute; top: -38px; left: 0; right: 0; text-align: center; color: #fff; font-weight: 800; font-size: 18px; }
+.nav { width: 58px; height: 58px; border-radius: 50%; background: #fff; color: #1f4d3a; font-size: 30px; line-height: 1; display: grid; place-items: center; }
+.nav:disabled { opacity: .3; cursor: default; }
+.mclose { position: absolute; top: 18px; right: 22px; background: #fff; color: #1f4d3a; padding: 10px 16px; font-size: 16px; }
+.mside { display: flex; flex-direction: column; gap: 10px; }
+.mside .b { padding: 12px 16px; font-size: 15px; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -52,12 +76,22 @@ td .b { padding: 7px 12px; margin-right: 4px; }
   <div class="bar">
     <select id="selCls"></select>
     <span class="cnt" id="cnt"></span>
+    <div class="views"><button id="vGal" class="on">그림으로 보기</button><button id="vTab">표로 보기</button></div>
     <button class="danger" id="btnDelAll">이 반 카드 모두 지우기</button>
   </div>
   <label class="tpl-l">보낼 문자 (이름·주소는 자동으로 바뀌어요)</label>
   <textarea class="tpl" id="tpl" rows="3">[도토리 코딩] {이름}이가 수업 시간에 직접 코딩해서 만든 크리스마스 카드예요. 눌러서 열어 보세요!
 {주소}</textarea>
-  <table><thead><tr><th>번호</th><th></th><th>이름</th><th>편지</th><th>디자인</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  <div class="gal" id="gal"></div>
+  <table id="tab" hidden><thead><tr><th>번호</th><th></th><th>이름</th><th>편지</th><th>디자인</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <button class="mclose" id="mClose">닫기 ✕</button>
+  <button class="nav" id="mPrev" aria-label="이전 학생">‹</button>
+  <div class="phone"><div class="cap" id="mCap"></div><iframe id="mFrame" title="카드 미리 보기"></iframe></div>
+  <button class="nav" id="mNext" aria-label="다음 학생">›</button>
+  <div class="mside"><button class="b copy" id="mCopy">문자 복사</button><button class="b open" id="mOpen">새 창으로 열기</button></div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -66,6 +100,9 @@ td .b { padding: 7px 12px; margin-right: 4px; }
 <script src="store.js?v=1"></script>
 <script>
 const $ = s => document.querySelector(s);
+const PAGE = { night: ['#16214a', '#2c4383'], room: ['#7a1f1d', '#b8322f'], sky: ['#2a1b52', '#5a3d8f'], candy: ['#e76a8c', '#ff9fb8'] };
+const FACE0 = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#ffe3cc"/><circle cx="29" cy="36" r="4" fill="#3b2a22"/><circle cx="51" cy="36" r="4" fill="#3b2a22"/><circle cx="22" cy="48" r="5" fill="#ff9fb3" opacity=".6"/><circle cx="58" cy="48" r="5" fill="#ff9fb3" opacity=".6"/><path d="M31 50q9 8 18 0" stroke="#3b2a22" stroke-width="3" fill="none" stroke-linecap="round"/></svg>');
+let view = 'gal', shown = [], mi = -1;
 const DESIGN = { night: '눈 오는 밤', room: '따뜻한 거실', sky: '썰매 하늘', candy: '진저브레드' };
 const auth = STORE.auth();
 let cards = [];
@@ -104,12 +141,44 @@ function render() {
     <td class="msg">${esc(c.msg)}</td><td>${DESIGN[c.design] || ''}</td>
     <td style="white-space:nowrap"><button class="b copy">문자 복사</button><button class="b open">열어 보기</button><button class="b del">지우기</button></td></tr>`).join('')
     : '<tr><td colspan="6" class="empty">아직 보낸 카드가 없어요</td></tr>';
+  shown = list;
+  $('#gal').innerHTML = list.length ? list.map((c, i) => { const g = PAGE[c.design] || PAGE.night; return `<div class="tile" data-id="${c.id}">
+    <div class="thumb" data-i="${i}" style="background:linear-gradient(160deg,${g[1]},${g[0]})"><span class="no">${c.no}번</span><img class="ph" src="${c.face || FACE0}" alt=""><span class="play">눌러서 보기</span></div>
+    <div class="info"><div class="nm">${esc(c.name)}</div><div class="ms">${esc(c.msg)}</div></div>
+    <div class="acts"><button class="b copy">문자 복사</button><button class="b open">열어 보기</button></div></div>`; }).join('')
+    : '<div class="empty" style="grid-column:1/-1">아직 보낸 카드가 없어요</div>';
+  $('#gal').hidden = view !== 'gal'; $('#tab').hidden = view !== 'tab';
 }
+function setView(v) { view = v; $('#vGal').classList.toggle('on', v === 'gal'); $('#vTab').classList.toggle('on', v === 'tab'); render(); }
+$('#vGal').onclick = () => setView('gal'); $('#vTab').onclick = () => setView('tab');
+async function copyFor(c, btn) { await navigator.clipboard.writeText(text(c)); btn.textContent = '복사했어요'; btn.classList.add('done'); setTimeout(() => { btn.textContent = '문자 복사'; btn.classList.remove('done'); }, 2500); }
+$('#gal').onclick = async e => {
+  const t = e.target.closest('.tile'); if (!t) return;
+  const c = cards.find(x => x.id === t.dataset.id);
+  if (e.target.closest('.thumb')) openModal(+e.target.closest('.thumb').dataset.i);
+  else if (e.target.classList.contains('copy')) copyFor(c, e.target);
+  else if (e.target.classList.contains('open')) window.open(link(c.id), '_blank');
+};
+// 휴대폰 모양 미리 보기: 부모님이 보는 화면 그대로, 화살표로 다음 학생
+function openModal(i) {
+  mi = i; const c = shown[i]; if (!c) return;
+  $('#modal').hidden = false; $('#mCap').textContent = `${c.no}번 ${c.name}`;
+  $('#mFrame').src = link(c.id);
+  $('#mPrev').disabled = i <= 0; $('#mNext').disabled = i >= shown.length - 1;
+  $('#mCopy').textContent = '문자 복사'; $('#mCopy').classList.remove('done');
+}
+function closeModal() { $('#modal').hidden = true; $('#mFrame').src = 'about:blank'; }
+$('#mPrev').onclick = () => openModal(mi - 1); $('#mNext').onclick = () => openModal(mi + 1);
+$('#mClose').onclick = closeModal;
+$('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+$('#mCopy').onclick = e => copyFor(shown[mi], e.target);
+$('#mOpen').onclick = () => window.open(link(shown[mi].id), '_blank');
+document.addEventListener('keydown', e => { if ($('#modal').hidden) return; if (e.key === 'Escape') closeModal(); if (e.key === 'ArrowLeft' && mi > 0) openModal(mi - 1); if (e.key === 'ArrowRight' && mi < shown.length - 1) openModal(mi + 1); });
 $('#selCls').onchange = render;
 $('#rows').onclick = async e => {
   const tr = e.target.closest('tr[data-id]'); if (!tr) return;
   const c = cards.find(x => x.id === tr.dataset.id);
-  if (e.target.classList.contains('copy')) { await navigator.clipboard.writeText(text(c)); e.target.textContent = '복사했어요'; e.target.classList.add('done'); }
+  if (e.target.classList.contains('copy')) copyFor(c, e.target);
   if (e.target.classList.contains('open')) window.open(link(c.id), '_blank');
   if (e.target.classList.contains('del') && confirm(`${c.no}번 ${c.name} 카드를 지울까요? 되돌릴 수 없어요.`)) { await STORE.remove(c.id); await load(); }
 };

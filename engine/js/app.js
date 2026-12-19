@@ -305,6 +305,7 @@
 
   // 눌러야 할 곳: 빛이 테두리를 따라 돌고, 화살표가 통통 튄다 (화살표는 마지막 대상)
   let spotTargets = [];
+  let autoScrolled = '';
   const spots = [], arrow = document.createElement('div');
   arrow.className = 'spot-arrow';
   arrow.innerHTML = '<svg viewBox="0 0 40 46"><path d="M12 2h16v20h10L20 44 2 22h10z" fill="#ff6a00" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
@@ -321,15 +322,65 @@
       d.classList.toggle('soft', !!spotTargets.soft && i < items.length - 1);
     });
     const last = items[items.length - 1];
+    placeWhy(last);
     if (!last) { arrow.style.display = 'none'; return; }
     if (arrow.parentNode !== layer) layer.appendChild(arrow);
-    const r = last.r, ds = last.el.dataset && last.el.dataset.side, side = ds || (r.top < 110 ? 'up' : 'down');
-    arrow.className = 'spot-arrow dir-' + side;
-    const pos = side === 'left' ? { left: r.right + 14, top: r.top + r.height / 2 - 23 }
-      : side === 'right' ? { left: r.left - 54, top: r.top + r.height / 2 - 23 }
-      : side === 'up' ? { left: r.left + r.width / 2 - 20, top: r.bottom + 12 }
-      : { left: r.left + r.width / 2 - 20, top: r.top - 62 };
+    const r = last.r, ds = last.el.dataset && last.el.dataset.side;
+    // 오브젝트 목록에서 그림을 고를 때는 아주 큰 화살표가 오른쪽에서 가리킨다
+    const big = !!(last.el.matches && last.el.matches('[data-guide^="item:"]'));
+    if (big) {
+      // 고를 그림이 목록 밖에 숨어 있으면 목록을 저절로 내려서 보이게 (단계마다 한 번)
+      const key = app.step + '|' + last.el.dataset.guide, box = last.el.closest('ul,ol,.list,[class*="list"]') || last.el.parentElement;
+      if (box && autoScrolled !== key) {
+        const br = box.getBoundingClientRect();
+        if (r.top < br.top || r.bottom > br.bottom) last.el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        autoScrolled = key;
+      }
+    }
+    const side = big ? 'left' : ds || (r.top < 110 ? 'up' : 'down');
+    arrow.className = 'spot-arrow dir-' + side + (big ? ' big' : '');
+    const k = big ? 2.8 : 1, aw = 40 * k, ah = 46 * k, hx = (side === 'left' || side === 'right') ? ah : aw, hy = (side === 'left' || side === 'right') ? aw : ah;
+    const pos = side === 'left' ? { left: r.right + 10, top: r.top + r.height / 2 - ah / 2 }
+      : side === 'right' ? { left: r.left - hx - 8, top: r.top + r.height / 2 - ah / 2 }
+      : side === 'up' ? { left: r.left + r.width / 2 - aw / 2, top: r.bottom + 12 }
+      : { left: r.left + r.width / 2 - aw / 2, top: r.top - hy - 16 };
     Object.assign(arrow.style, { display: 'block', left: pos.left + 'px', top: pos.top + 'px' });
+  }
+  // 왜 이 블록을 쓰는지: 빛나는 곳 바로 옆 말풍선 (학생 눈이 가는 곳)
+  let curWhy = '';
+  const whyEl = document.createElement('div'); whyEl.className = 'why-bubble';
+  function placeWhy(last) {
+    if (!curWhy || !last) { whyEl.style.display = 'none'; return; }
+    const layer = document.fullscreenElement || document.body;
+    if (whyEl.parentNode !== layer) layer.appendChild(whyEl);
+    if (whyEl.dataset.t !== curWhy) { whyEl.innerHTML = `<span class="wb-tag">왜 쓸까요?</span>${curWhy}`; whyEl.dataset.t = curWhy; }
+    whyEl.style.display = 'block';
+    const r = last.r;
+    // 코드를 가리지 않게: 블록 꾸러미(플라이아웃) 칸 안에 놓는다
+    const fe = [...document.querySelectorAll('.blocklyFlyout')].map(e => e.getBoundingClientRect()).find(b => b.width > 120 && b.height > 100);
+    let left, top, side, w, h;
+    if (fe) {
+      whyEl.style.maxWidth = Math.min(340, fe.width - 16) + 'px';
+      w = whyEl.offsetWidth; h = whyEl.offsetHeight; left = fe.left + 8;
+      const cx = r.left + r.width / 2;
+      if (cx >= fe.left && cx <= fe.right) {
+        // 꾸러미 안의 블록 → 그 블록 바로 아래(자리가 없으면 위)
+        top = r.bottom + 16; side = 'u';
+        if (top + h > Math.min(fe.bottom, innerHeight) - 6) { top = r.top - h - 16; side = 'd'; }
+        whyEl.style.setProperty('--ax', Math.max(18, Math.min(w - 30, cx - left - 8)) + 'px');
+      } else if (r.left >= fe.right - 4) {
+        // 코드 칸의 자리 → 꾸러미 칸에, 그 높이에 맞춰
+        top = r.top + r.height / 2 - 30; side = 'r';
+      }
+    }
+    if (side === undefined) {
+      whyEl.style.maxWidth = ''; w = whyEl.offsetWidth; h = whyEl.offsetHeight;
+      left = r.right + 26; top = r.top + r.height / 2 - 30; side = 'l';
+      if (left + w > innerWidth - 10) { left = Math.max(10, r.left - w - 26); side = 'r'; }
+    }
+    top = Math.max(10, Math.min(innerHeight - h - 10, top));
+    whyEl.dataset.side = side;
+    Object.assign(whyEl.style, { left: left + 'px', top: top + 'px' });
   }
   setInterval(placeSpots, 40);
 
@@ -388,6 +439,8 @@
     }
     let html = '';
     try { html = s.msg(); } catch (e) { console.warn(e); }
+    try { curWhy = s.card || app.running ? '' : (typeof s.why === 'function' ? s.why() : s.why) || ''; } catch (e) { curWhy = ''; }
+    if (s.goal && !s.card) html = `<span class="goal">${s.goal}</span>` + html;
     if (html !== lastMsg) { $('#guideMsg').innerHTML = html; lastMsg = html; $('#fsMsg').innerHTML = html; }
     $('#btnDone').hidden = !s.manual || !!s.card;
     // 단계 사이 안내 팝업
@@ -417,6 +470,7 @@
     const c = s.card;
     el.querySelector('.sc-art').innerHTML = (c.bg && ASSETS[c.bg] ? `<img class="bg" src="${ASSETS[c.bg].url}" alt=""${c.bgc ? ` style="background:${c.bgc}"` : ''}>` : '') +
       (c.sprites || []).map(([id, x, y, w, r = 0]) => ASSETS[id] ? `<img class="sp" src="${ASSETS[id].url}" style="left:${x}%;top:${y}%;width:${w}%;--r:${r}deg" alt="">` : '').join('');
+    el.querySelector('.sc-art').hidden = !c.bg && !(c.sprites || []).length;
     el.querySelector('.sc-badge').textContent = c.badge || '다음에 할 일';
     el.querySelector('h2').innerHTML = c.title;
     el.querySelector('.sc-text').innerHTML = c.text || '';

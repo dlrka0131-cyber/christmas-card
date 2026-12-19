@@ -28,6 +28,28 @@
     return arms + `<circle cx="50" cy="50" r="8" fill="${c}" stroke="${st}" stroke-width="2.5"/>`;
   };
 
+  // 전구 줄: 모양 2개 — 켜진 전구가 번갈아 바뀐다 (어두운 화면에서 또렷하게)
+  const lights = ph => {
+    const f = x => 12 + 14 * Math.abs(Math.sin(Math.PI * x / 96));
+    let wire = 'M0 ' + f(0).toFixed(1);
+    for (let x = 4; x <= 480; x += 4) wire += ' L' + x + ' ' + f(x).toFixed(1);
+    const C = ['#ff4d4d', '#ffd23f', '#3fd46a', '#4fb3ff', '#ff7ad9', '#ff9a3c'];
+    const D = ['#6e2a2a', '#6b5a22', '#21593a', '#284f6e', '#6b2f5c', '#6b4222'];
+    let defs = '', b = '';
+    C.forEach((c, k) => { defs += `<radialGradient id="lg${ph}${k}"><stop offset="0" stop-color="${c}" stop-opacity=".95"/><stop offset=".45" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`; });
+    for (let i = 0; i < 12; i++) {
+      const x = 20 + i * 40, y = f(x), k = i % C.length, on = (i + ph) % 2 === 0, r = (i % 2 ? 12 : -12);
+      const glow = on ? `<circle cx="0" cy="22" r="26" fill="url(#lg${ph}${k})"/>` : '';
+      const body = on ? C[k] : D[k];
+      b += `<g transform="translate(${x} ${y}) rotate(${r})">${glow}<rect x="-5" y="0" width="10" height="9" rx="2" fill="#3c5a44" stroke="#24382a" stroke-width="1.5"/><path d="M-9 14 C-9 6 9 6 9 14 C9 26 3 34 0 36 C-3 34 -9 26 -9 14z" fill="${body}" stroke="#3b2a22" stroke-width="2"/>${on ? '<ellipse cx="-3.5" cy="15" rx="2.5" ry="5" fill="#fff" opacity=".85"/><circle cx="0" cy="20" r="3.5" fill="#fff" opacity=".6"/>' : ''}</g>`;
+    }
+    return `<defs>${defs}</defs><path d="${wire}" fill="none" stroke="#24382a" stroke-width="3" stroke-linecap="round"/>${b}`;
+  };
+  // 반짝이 별: 1번 = 작고 흐린 별, 2번 = 크게 빛나는 별 (번갈아 바꾸면 반짝반짝)
+  const STAR = 'M50 4c5 28 18 41 46 46-28 5-41 18-46 46-5-28-18-41-46-46 28-5 41-18 46-46z';
+  const twinkle = `<g transform="translate(50 50) scale(.55) translate(-50 -50)"><path d="${STAR}" fill="#e8d48a" stroke="#a8803a" stroke-width="4" stroke-linejoin="round" opacity=".75"/></g>`;
+  const twinkle2 = `<defs><radialGradient id="sg"><stop offset="0" stop-color="#fff6c0" stop-opacity=".95"/><stop offset=".5" stop-color="#ffe066" stop-opacity=".35"/><stop offset="1" stop-color="#ffe066" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#sg)"/><g transform="translate(50 50) scale(.8) translate(-50 -50)"><path d="${STAR}" fill="#ffe066" stroke="#c9902a" stroke-width="3" stroke-linejoin="round"/><path d="M50 26c2 13 10 21 22 24-12 2-20 10-22 22-2-12-10-20-22-22 12-3 20-11 22-24z" fill="#fffbe0"/></g><path d="M50 2v9M50 89v9M2 50h9M89 50h9" stroke="#fff3a6" stroke-width="3" stroke-linecap="round"/>`;
+
   // 꾸미기 스티커 (직접 그린 그림, 100×100)
   const STICK = {
     x_snowman: ['눈사람', `<circle cx="50" cy="70" r="24" fill="#fff" ${O}/><circle cx="50" cy="36" r="17" fill="#fff" ${O}/><path d="M34 22h32l-3-6H37z" fill="#3a2a20" ${O2}/><rect x="40" y="4" width="20" height="14" rx="2" fill="#3a2a20" ${O2}/><rect x="40" y="13" width="20" height="4" fill="#e0443e"/>${eye(44, 34, 2.8)}${eye(56, 34, 2.8)}<path d="M50 39l11 3-11 2z" fill="#ff9a3c" ${O2}/>${cheek(40, 42)}${cheek(60, 42)}<path d="M32 50q18 8 36 0l2 7q-6 3-10 3l2 12-7 1-2-12q-12 0-23-4z" fill="#e0443e" ${O2}/><circle cx="50" cy="66" r="2.6" fill="#3a2a20"/><circle cx="50" cy="76" r="2.6" fill="#3a2a20"/>`],
@@ -124,6 +146,12 @@
     put('card_cover', { name: '표지', url: await makeCover(T), w: 480, h: 270, size0: 480 });
     put('card_me', { name: '나', url: await makeMe(T, setup.face), w: 210, h: 262, size0: 150 });
     put('card_letter', { name: '편지', url: await makeLetter(T, setup.name, setup.msg), w: 260, h: 200, size0: 230 });
+    put('card_lights', { name: '전구', cname: '전구 1', url: url(wrap('0 0 480 70', lights(0))), w: 480, h: 70, size0: 480, costumes: ['card_lights', 'card_lights_2'] });
+    put('card_lights_2', { name: '전구 2', cname: '전구 2', url: url(wrap('0 0 480 70', lights(1))), w: 480, h: 70 });
+    put('card_dark', { name: '어둠', url: url(wrap('0 0 480 270', '<rect width="480" height="270" fill="#050814" opacity=".94"/>')), w: 480, h: 270, size0: 480 });
+    put('card_star', { theme: 'xmas', hidden: false, name: '반짝이 별', url: url(wrap('0 0 100 100', twinkle)), w: 100, h: 100, size0: 70, costumes: ['card_star', 'card_star_2'] });
+    put('card_star_2', { name: '반짝이 별 2', cname: '반짝이 2', url: url(wrap('0 0 100 100', twinkle2)), w: 100, h: 100 });
+    ASSETS.card_star.cname = '반짝이 1';
     put('card_snow', { name: '눈송이', url: url(wrap('0 0 100 100', flake())), w: 100, h: 100, size0: 14 });
     for (const [id, [nm, svg]] of Object.entries(STICK)) put(id, { name: nm, theme: 'xmas', hidden: false, url: url(wrap('0 0 100 100', svg)), w: 100, h: 100, size0: 60 });
     return T;
@@ -136,16 +164,30 @@
       im.onerror = res; im.src = a.url;
     })));
   }
+  // 미리 넣어 두는 코드 (선생님 블록): ['블록', {필드}, {DO: [...]}] 목록을 Blockly 저장 모양으로
+  let bid = 0;
+  const chain = list => {
+    if (!list.length) return undefined;
+    const [type, fields, inner] = list[0], b = { type, id: 'pre' + (bid++) };
+    if (fields) b.fields = fields;
+    if (inner) b.inputs = Object.fromEntries(Object.entries(inner).map(([k, v]) => [k, { block: chain(v) }]));
+    const nx = chain(list.slice(1)); if (nx) b.next = { block: nx };
+    return b;
+  };
+  const code = (...stacks) => ({ blocks: { languageVersion: 0, blocks: stacks.map((st, i) => ({ ...chain(st), x: 30 + 420 * i, y: 30 })) } });
   // 처음 카드 오브젝트들 (위에 있는 것부터)
   function initialObjects() {
-    let n = 0;
+    let n = 0; bid = 0;
     const ob = (asset, name, x, y, size, extra = {}) => ({ id: 'k_' + asset.replace('card_', ''), asset, kind: ASSETS[asset].kind, scene: 's1', costume: 0, name, x, y, size, rotation: 0,
       visible: true, locked: false, effects: { color: 0, brightness: 0, transparency: 0 }, script: null, created: Date.now() + (n++), ...extra });
     return [
-      ob('card_cover', '표지', 0, 0, 480),
-      ob('card_snow', '눈송이', 0, 200, 14),
-      ob('card_letter', '편지', 100, 7, 230),
-      ob('card_me', '나', -130, -31, 150),
+      ob('card_cover', '표지', 0, 0, 480, { visible: false, script: code([['when_run'], ['show']]) }),
+      ob('card_lights', '전구', 0, 101, 480),
+      ob('card_dark', '어둠', 0, 0, 480, { visible: false, script: code(
+        [['when_run'], ['erase_effects'], ['show']],
+        [['when_signal', { SIG: 'open' }], ['wait_secs', { SEC: 2.5 }], ['repeat_basic', { COUNT: 10 }, { DO: [['add_effect', { EFFECT: 'transparency', N: 10 }], ['wait_secs', { SEC: 0.05 }]] }], ['hide'], ['send_signal', { SIG: 'surprise' }]]) }),
+      ob('card_me', '나', -130, -31, 150, { script: code([['when_run'], ['hide']]) }),
+      ob('card_letter', '편지', 100, -6, 230, { script: code([['when_run'], ['hide']], [['when_signal', { SIG: 'surprise' }], ['wait_secs', { SEC: 1 }], ['show']]) }),
       ob('card_bg', '카드 배경', 0, 0, 480, { locked: true }),
     ];
   }
