@@ -31,6 +31,10 @@
 
   // 안내 문장 속 블록 모양
   const LABEL = {
+    when_mouse_click: '마우스를 클릭했을 때', if_else: '만일 ~ 아니면', wait_until: '될 때까지 기다리기', set_rotation: '방향 정하기',
+    say_secs: '몇 초 동안 말하기', say: '말하기', say_clear: '말하기 지우기', set_effect: '효과 정하기', layer: '맨 앞으로 옮기기', flip: '좌우 모양 뒤집기',
+    play_sound: '소리 재생하기', play_sound_wait: '소리 재생하고 기다리기', and_op: '그리고', or_op: '또는', not_op: '아니다', mouse_down: '마우스를 클릭했는가?',
+    calc_op: '계산하기', self_prop: '자신의 좌표', mouse_xy: '마우스 좌표',
     when_signal: '카드 열기 신호를 받았을 때', send_signal: '카드 열기 신호 보내기',
     when_run: '시작하기 버튼을 클릭했을 때', when_object_click: '오브젝트를 클릭했을 때', when_key: '키를 눌렀을 때', when_scene_start: '장면이 시작되었을 때',
     start_scene: '장면 시작하기', wait_secs: '몇 초 기다리기', wait_val: '초 기다리기', move_to_obj: '위치로 이동하기', look_at: '쪽 바라보기', move_dir: '이동 방향으로 움직이기', add_op: '+', score_value: '점수', repeat_basic: '번 반복하기', repeat_forever: '계속 반복하기', repeat_until: '이 될 때까지 반복하기',

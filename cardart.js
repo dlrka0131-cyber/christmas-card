@@ -176,11 +176,12 @@
   };
   const code = (...stacks) => ({ blocks: { languageVersion: 0, blocks: stacks.map((st, i) => ({ ...chain(st), x: 30 + 420 * i, y: 30 })) } });
   // 처음 카드 오브젝트들 (위에 있는 것부터)
-  function initialObjects() {
+  // blank: 고학년 자유 코딩 — 그림만 놓고 코드는 비워 둔다
+  function initialObjects(opt = {}) {
     let n = 0; bid = 0;
     const ob = (asset, name, x, y, size, extra = {}) => ({ id: 'k_' + asset.replace('card_', ''), asset, kind: ASSETS[asset].kind, scene: 's1', costume: 0, name, x, y, size, rotation: 0,
       visible: true, locked: false, effects: { color: 0, brightness: 0, transparency: 0 }, script: null, created: Date.now() + (n++), ...extra });
-    return [
+    const list = [
       ob('card_cover', '표지', 0, 0, 480, { visible: false, script: code([['when_run'], ['show']]) }),
       ob('card_lights', '전구', 0, 101, 480),
       ob('card_dark', '어둠', 0, 0, 480, { visible: false, script: code(
@@ -190,6 +191,8 @@
       ob('card_letter', '편지', 100, -6, 230, { script: code([['when_run'], ['hide']], [['when_signal', { SIG: 'surprise' }], ['wait_secs', { SEC: 1 }], ['show']]) }),
       ob('card_bg', '카드 배경', 0, 0, 480, { locked: true }),
     ];
+    if (opt.blank) for (const o of list) o.script = null;
+    return list;
   }
   window.CARD = { THEME, build, refresh, initialObjects, STICKERS: Object.keys(STICK) };
 })();

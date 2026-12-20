@@ -18,14 +18,17 @@
     rotate: badge('#7c3ec4', '<path d="M16 8a8 8 0 1 1-7.4 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M5 9l4 5 4-4z" fill="#fff"/>'),
     looks: badge('#d8325c', '<path d="M16 7l2.2 5.6L24 15l-5.8 2.4L16 23l-2.2-5.6L8 15l5.8-2.4z" fill="#fff"/>'),
     calc: badge('#d98a00', '<rect x="9" y="7" width="14" height="18" rx="2.5" fill="#fff"/><g fill="#d98a00"><rect x="11.5" y="9.5" width="9" height="4" rx="1"/><circle cx="13" cy="17" r="1.4"/><circle cx="19" cy="17" r="1.4"/><circle cx="13" cy="21.5" r="1.4"/><circle cx="19" cy="21.5" r="1.4"/></g>'),
+    sound: badge('#5f9c1f', '<path d="M8 13h4l6-5v16l-6-5H8z" fill="#fff"/><path d="M21 12.5a5 5 0 0 1 0 7M23.5 10a8.5 8.5 0 0 1 0 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'),
+    say: badge('#d8325c', '<path d="M7 9h18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H14l-5 4v-4H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" fill="#fff"/>'),
     data: badge('#b43fb0', '<text x="16" y="22" text-anchor="middle" font-size="17" font-weight="900" font-family="Arial" fill="#fff">?</text>')
   };
-  const COLORS = { start: '#2fbe55', flow: '#22aee6', move: '#a35ce8', looks: '#ff5c86', judge: '#4a6cf0', calc: '#ffaa1e', data: '#e05ad8' };
+  const COLORS = { start: '#2fbe55', flow: '#22aee6', move: '#a35ce8', looks: '#ff5c86', sound: '#7cc242', judge: '#4a6cf0', calc: '#ffaa1e', data: '#e05ad8' };
   const IMG = (src, alt) => ({ type: 'field_image', src, width: 28, height: 28, alt });
   const NUM = (name, value, extra) => ({ type: 'field_number', name, value, ...extra });
   const VAL = (name, check) => ({ type: 'input_value', name, check });
   const SIGNALS = [['카드 열기', 'open'], ['반짝반짝', 'spark'], ['깜짝', 'surprise']];
   window.SIGNAL_NAMES = Object.fromEntries(SIGNALS.map(([a, b]) => [b, a]));
+  const SOUNDS = [['방울', 'bell'], ['반짝', 'sparkle'], ['딩동', 'chime'], ['뿅', 'pop'], ['박수', 'clap'], ['띠링', 'coin'], ['쿵', 'drum'], ['휘익', 'whoosh']];
   const KEYS = [['스페이스', 'space'], ['위쪽 화살표', 'up'], ['아래쪽 화살표', 'down'], ['왼쪽 화살표', 'left'], ['오른쪽 화살표', 'right']];
   window.KEY_NAMES = Object.fromEntries(KEYS.map(([a, b]) => [b, a]));
 
@@ -115,6 +118,27 @@
     st({ type: 'timer_ctl', message0: '초시계 %1 %2', args0: [{ type: 'field_dropdown', name: 'ACT', options: [['시작하기', 'start'], ['정지하기', 'stop'], ['초기화하기', 'reset']] }, IMG(ICON.calc, '계산')] }, 'calc_blocks'),
     { type: 'add_op', message0: '%1 + %2', args0: [VAL('A', 'Number'), VAL('B', 'Number')], inputsInline: true, output: 'Number', style: 'calc_blocks' },
     { type: 'num', message0: '%1', args0: [NUM('N', 0)], output: 'Number', style: 'calc_blocks' },
+    // ---- 고학년: 더 많은 블록 ----
+    { type: 'when_mouse_click', message0: '%1 마우스를 클릭했을 때', args0: [IMG(ICON.mouse, '마우스')], nextStatement: null, style: 'start_blocks' },
+    { type: 'if_else', message0: '만일 %1 (이)라면 %2 %3 %4', message1: '아니면 %1', args0: [VAL('COND', 'Boolean'), IMG(ICON.flow, '만일'), { type: 'input_dummy' }, { type: 'input_statement', name: 'DO' }], args1: [{ type: 'input_statement', name: 'ELSE' }], inputsInline: true, previousStatement: null, nextStatement: null, style: 'flow_blocks' },
+    st({ type: 'wait_until', message0: '%1 이(가) 될 때까지 기다리기 %2', args0: [VAL('COND', 'Boolean'), IMG(ICON.wait, '기다리기')], inputsInline: true }, 'flow_blocks'),
+    st({ type: 'set_rotation', message0: '방향을 %1 도로 정하기 %2', args0: [NUM('DEG', 0, { min: -360, max: 360 }), IMG(ICON.rotate, '움직임')] }, 'move_blocks'),
+    st({ type: 'say_secs', message0: '%1 을(를) %2 초 동안 %3 %4', args0: [VAL('TEXT'), NUM('SEC', 2, { min: 0, max: 60, precision: 0.1 }), { type: 'field_dropdown', name: 'KIND', options: [['말하기', 'say'], ['생각하기', 'think']] }, IMG(ICON.say, '말하기')], inputsInline: true }, 'looks_blocks'),
+    st({ type: 'say', message0: '%1 을(를) %2 %3', args0: [VAL('TEXT'), { type: 'field_dropdown', name: 'KIND', options: [['말하기', 'say'], ['생각하기', 'think']] }, IMG(ICON.say, '말하기')], inputsInline: true }, 'looks_blocks'),
+    st({ type: 'say_clear', message0: '말하기 지우기 %1', args0: [IMG(ICON.say, '말하기')] }, 'looks_blocks'),
+    st({ type: 'set_effect', message0: '%1 효과를 %2 (으)로 정하기 %3', args0: [{ type: 'field_dropdown', name: 'EFFECT', options: [['색깔', 'color'], ['밝기', 'brightness'], ['투명도', 'transparency']] }, NUM('N', 0), IMG(ICON.looks, '생김새')] }, 'looks_blocks'),
+    st({ type: 'layer', message0: '맨 %1 (으)로 옮기기 %2', args0: [{ type: 'field_dropdown', name: 'WHERE', options: [['앞', 'front'], ['뒤', 'back']] }, IMG(ICON.looks, '생김새')] }, 'looks_blocks'),
+    st({ type: 'flip', message0: '좌우 모양 뒤집기 %1', args0: [IMG(ICON.looks, '생김새')] }, 'looks_blocks'),
+    st({ type: 'play_sound', message0: '%1 소리 재생하기 %2', args0: [{ type: 'field_dropdown', name: 'SND', options: SOUNDS }, IMG(ICON.sound, '소리')] }, 'sound_blocks'),
+    st({ type: 'play_sound_wait', message0: '%1 소리 재생하고 기다리기 %2', args0: [{ type: 'field_dropdown', name: 'SND', options: SOUNDS }, IMG(ICON.sound, '소리')] }, 'sound_blocks'),
+    { type: 'and_op', message0: '%1 그리고 %2', args0: [VAL('A', 'Boolean'), VAL('B', 'Boolean')], inputsInline: true, output: 'Boolean', style: 'judge_blocks' },
+    { type: 'or_op', message0: '%1 또는 %2', args0: [VAL('A', 'Boolean'), VAL('B', 'Boolean')], inputsInline: true, output: 'Boolean', style: 'judge_blocks' },
+    { type: 'not_op', message0: '%1 (이)가 아니다', args0: [VAL('A', 'Boolean')], inputsInline: true, output: 'Boolean', style: 'judge_blocks' },
+    { type: 'mouse_down', message0: '마우스를 클릭했는가?', output: 'Boolean', style: 'judge_blocks' },
+    { type: 'calc_op', message0: '%1 %2 %3', args0: [VAL('A', 'Number'), { type: 'field_dropdown', name: 'OP', options: [['+', 'add'], ['-', 'sub'], ['×', 'mul'], ['÷', 'div']] }, VAL('B', 'Number')], inputsInline: true, output: 'Number', style: 'calc_blocks' },
+    { type: 'self_prop', message0: '자신의 %1', args0: [{ type: 'field_dropdown', name: 'PROP', options: [['x 좌표', 'x'], ['y 좌표', 'y'], ['크기', 'size'], ['방향', 'rot']] }], output: 'Number', style: 'calc_blocks' },
+    { type: 'mouse_xy', message0: '마우스 %1 좌표', args0: [{ type: 'field_dropdown', name: 'AX', options: [['x', 'x'], ['y', 'y']] }], output: 'Number', style: 'calc_blocks' },
+    { type: 'txt', message0: '%1', args0: [{ type: 'field_input', name: 'T', text: '안녕!' }], output: null, style: 'calc_blocks' },
     // ---- 자료 ----
     { type: 'score_value', message0: '점수', output: 'Number', style: 'data_blocks' },
     st({ type: 'change_score', message0: '점수 에 %1 만큼 더하기 %2', args0: [NUM('N', 1), IMG(ICON.data, '자료')] }, 'data_blocks')
@@ -130,7 +154,11 @@
     if_then: { COND: T() },
     repeat_until: { COND: T() },
     wait_val: { SEC: N(1) },
-    add_op: { A: N(1), B: N(1) }
+    add_op: { A: N(1), B: N(1) },
+    if_else: { COND: T() }, wait_until: { COND: T() },
+    say_secs: { TEXT: sh('txt', { T: '안녕!' }) }, say: { TEXT: sh('txt', { T: '메리 크리스마스!' }) },
+    and_op: { A: T(), B: T() }, or_op: { A: T(), B: T() }, not_op: { A: T() },
+    calc_op: { A: N(10), B: N(2) }
   };
 
   // 도톰한 블록 모양 (글씨 여백 넉넉히)
@@ -170,6 +198,7 @@
       flowhat_blocks: style(COLORS.flow, '#1597cc', '#1293c7', true),
       move_blocks: style(COLORS.move, '#8c45d6', '#8640d2'),
       looks_blocks: style(COLORS.looks, '#ea4572', '#e6406d'),
+      sound_blocks: style(COLORS.sound, '#6aae33', '#65a830'),
       judge_blocks: style(COLORS.judge, '#3554d6', '#3150d2'),
       calc_blocks: style(COLORS.calc, '#e89400', '#e08e00'),
       data_blocks: style(COLORS.data, '#c944c0', '#c440bb')
@@ -180,7 +209,7 @@
   });
 
   // 차시마다 보이는 블록만 담아 꾸러미를 만든다 (항목은 'type' 또는 { type, fields })
-  const CATS = { start: '시작', flow: '흐름', move: '움직임', looks: '생김새', judge: '판단', calc: '계산', data: '자료' };
+  const CATS = { start: '시작', flow: '흐름', move: '움직임', looks: '생김새', sound: '소리', judge: '판단', calc: '계산', data: '자료' };
   window.CAT_NAMES = CATS;
   window.makeToolbox = function (spec) {
     return {
@@ -196,10 +225,11 @@
   };
   window.BLOCK_CAT = {};
   for (const [c, types] of Object.entries({
-    start: 'when_run when_object_click when_key when_signal send_signal when_scene_start start_scene',
-    flow: 'wait_secs wait_val repeat_basic repeat_forever repeat_until if_then stop_code create_clone delete_clone when_clone_start',
-    move: 'move_xy_secs move_to_xy move_to_obj look_at move_dir change_x change_y rotate_by',
-    looks: 'show hide set_costume change_size set_size add_effect erase_effects',
-    judge: 'touching key_pressed compare', calc: 'random timer_value timer_ctl add_op', data: 'change_score score_value'
+    start: 'when_run when_object_click when_mouse_click when_key when_signal send_signal when_scene_start start_scene',
+    flow: 'wait_secs wait_val wait_until repeat_basic repeat_forever repeat_until if_then if_else stop_code create_clone delete_clone when_clone_start',
+    move: 'move_xy_secs move_to_xy move_to_obj look_at move_dir change_x change_y rotate_by set_rotation',
+    looks: 'show hide say_secs say say_clear set_costume change_size set_size add_effect set_effect erase_effects layer flip',
+    sound: 'play_sound play_sound_wait',
+    judge: 'touching key_pressed mouse_down compare and_op or_op not_op', calc: 'random calc_op add_op self_prop mouse_xy timer_value timer_ctl', data: 'change_score score_value'
   })) for (const t of types.split(' ')) BLOCK_CAT[t] = c;
 })();

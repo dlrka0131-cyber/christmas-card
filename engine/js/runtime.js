@@ -23,7 +23,8 @@
     // ---------- 시작·정지 ----------
     start() {
       const app = this.app;
-      this.snapshot = app.objects.filter(o => !o.clone).map(o => ({ id: o.id, x: o.x, y: o.y, size: o.size, rotation: o.rotation, visible: o.visible, costume: o.costume || 0, effects: { ...o.effects } }));
+      this.snapshot = app.objects.filter(o => !o.clone).map(o => ({ id: o.id, x: o.x, y: o.y, size: o.size, rotation: o.rotation, visible: o.visible, costume: o.costume || 0, flip: !!o.flip, say: null, effects: { ...o.effects } }));
+      this.order = app.objects.filter(o => !o.clone).map(o => o.id);
       this.threads = []; this.log = []; this.keys.clear();
       app.vars.score = 0; this.timer = { on: false, t0: 0, acc: 0 };
       this.t0 = performance.now();
@@ -34,6 +35,8 @@
       this.threads = []; this.pendingScene = null;
       app.objects = app.objects.filter(o => !o.clone);
       for (const s of this.snapshot || []) { const o = app.find(s.id); if (o) Object.assign(o, { ...s, effects: { ...s.effects } }); }
+      if (this.order) { const pos = new Map(this.order.map((id, i) => [id, i])); app.objects.sort((a, b) => (pos.has(a.id) ? pos.get(a.id) : 1e9) - (pos.has(b.id) ? pos.get(b.id) : 1e9)); this.order = null; }
+      if (window.SFX) SFX.stopAll();
       this.snapshot = null; this.scene = null; this.keys.clear();
       this.timer.on = false;
     }
@@ -64,6 +67,10 @@
       this.log.push({ type: 'click', id: o.id, hasCode: tops(o).some(b => b.type === 'when_object_click') });
       this.fire(o, 'when_object_click');
     }
+    stageClicked() {
+      this.log.push({ type: 'mouse' });
+      for (const o of this.here()) this.fire(o, 'when_mouse_click');
+    }
     keyDown(k) {
       this.log.push({ type: 'key', key: k });
       for (const o of this.here()) this.fire(o, 'when_key', b => (b.fields || {}).KEY === k);
@@ -90,6 +97,17 @@
         case 'timer_value': return Math.round(this.timerVal() * 10) / 10;
         case 'touching': return this.app.stage.touching(o, f.WHAT);
         case 'key_pressed': return this.keys.has(f.KEY);
+        case 'txt': return String(f.T == null ? '' : f.T);
+        case 'and_op': return !!this.inVal(b, 'A', o) && !!this.inVal(b, 'B', o);
+        case 'or_op': return !!this.inVal(b, 'A', o) || !!this.inVal(b, 'B', o);
+        case 'not_op': return !this.inVal(b, 'A', o);
+        case 'mouse_down': return !!this.app.stage.mouseDown;
+        case 'calc_op': {
+          const a = num(this.inVal(b, 'A', o)), c = num(this.inVal(b, 'B', o));
+          return f.OP === 'sub' ? a - c : f.OP === 'mul' ? a * c : f.OP === 'div' ? (c === 0 ? 0 : a / c) : a + c;
+        }
+        case 'self_prop': return f.PROP === 'y' ? o.y : f.PROP === 'size' ? o.size : f.PROP === 'rot' ? o.rotation : o.x;
+        case 'mouse_xy': { const st = this.app.stage; if (!st.mouse) return 0; return f.AX === 'y' ? Math.round(STAGE_H / 2 - st.mouse.y) : Math.round(st.mouse.x - STAGE_W / 2); }
         case 'compare': {
           const a = num(this.inVal(b, 'A', o)), c = num(this.inVal(b, 'B', o));
           return f.OP === 'lt' ? a < c : f.OP === 'eq' ? a === c : a > c;
@@ -98,6 +116,7 @@
       return 0;
     }
     cond(b, o) { return !!this.inVal(b, 'COND', o); }
+    text(v) { return typeof v === 'number' ? String(Math.round(v * 100) / 100) : typeof v === 'boolean' ? (v ? '참' : '거짓') : String(v); }
     timerVal() { const t = this.timer; return (t.acc + (t.on ? performance.now() - t.t0 : 0)) / 1000; }
 
     // ---------- 블록 실행 ----------
@@ -114,6 +133,43 @@
         case 'repeat_forever': for (;;) { yield* inner(); yield; }
         case 'repeat_until': while (!this.cond(b, o)) { yield* inner(); yield; } break;
         case 'if_then': if (this.cond(b, o)) yield* inner(); break;
+        case 'if_else': {
+          if (this.cond(b, o)) yield* inner();
+          else yield* this.stack(b.inputs && b.inputs.ELSE && b.inputs.ELSE.block, o, th);
+          break;
+        }
+        case 'wait_until': while (!this.cond(b, o)) yield; break;
+        case 'set_rotation': o.rotation = num(f.DEG) % 360; break;
+        case 'say_secs': {
+          const s = { t: this.text(this.inVal(b, 'TEXT', o)), k: f.KIND || 'say' };
+          o.say = s; app.stage.dirty = true;
+          const end = performance.now() + Math.max(0, num(f.SEC)) * 1000;
+          while (performance.now() < end) yield;
+          if (o.say === s) o.say = null;
+          break;
+        }
+        case 'say': o.say = { t: this.text(this.inVal(b, 'TEXT', o)), k: f.KIND || 'say' }; break;
+        case 'say_clear': o.say = null; break;
+        case 'set_effect': {
+          const e = f.EFFECT || 'color';
+          o.effects[e] = num(f.N);
+          if (e === 'transparency') o.effects[e] = Math.max(0, Math.min(100, o.effects[e]));
+          break;
+        }
+        case 'layer': {
+          const list = app.objects, i = list.indexOf(o); if (i < 0) break;
+          list.splice(i, 1);
+          if (f.WHERE === 'back') { const bg = list.findIndex(x => x.kind === 'bg'); list.splice(bg < 0 ? list.length : bg, 0, o); }
+          else list.unshift(o);
+          break;
+        }
+        case 'flip': o.flip = !o.flip; break;
+        case 'play_sound': if (window.SFX) SFX.play(f.SND); break;
+        case 'play_sound_wait': {
+          const d = window.SFX ? SFX.play(f.SND) : 0, end = performance.now() + d * 1000;
+          while (performance.now() < end) yield;
+          break;
+        }
         case 'wait_secs': {
           const end = performance.now() + Math.max(0, num(f.SEC)) * 1000;
           while (performance.now() < end) yield;

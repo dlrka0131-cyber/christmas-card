@@ -1,7 +1,8 @@
 // 카드 준비 창(카드 고르기 → 사진 → 편지)과 선생님께 보내기
 (function () {
   const $ = s => document.querySelector(s);
-  const SETUP = 'xmascard.setup', PROJECT = 'xmascard.project', CARDID = 'xmascard.id';
+  const HI = window.CARD_LEVEL === 'hi', PRE = HI ? 'xmascard-hi.' : 'xmascard.';
+  const SETUP = PRE + 'setup', PROJECT = PRE + 'project', CARDID = PRE + 'id';
   window.SAVE_KEY = PROJECT;
   window.RESET_KEYS = [SETUP, CARDID];
   const IDEAS = [
@@ -101,7 +102,7 @@
   // ---------- 엔진 시작 전 준비 ----------
   window.READY = new Promise(resolve => {
     const go = () => {
-      if (!localStorage.getItem(PROJECT)) localStorage.setItem(PROJECT, JSON.stringify({ objects: CARD.initialObjects(), selectedId: 'k_cover', step: 0, scenes: [{ id: 's1', name: '장면 1' }], scene: 's1' }));
+      if (!localStorage.getItem(PROJECT)) localStorage.setItem(PROJECT, JSON.stringify({ objects: CARD.initialObjects({ blank: HI }), selectedId: 'k_cover', step: 0, scenes: [{ id: 's1', name: '장면 1' }], scene: 's1' }));
       resolve();
     };
     if (setup) CARD.build(setup).then(go);
@@ -132,7 +133,7 @@
     $('#sendOk').disabled = true; $('#sendMsg').textContent = '보내는 중이에요…';
     const id = localStorage.getItem(CARDID) || STORE.newId();
     const proj = JSON.parse(localStorage.getItem(PROJECT) || '{}');
-    const project = JSON.stringify({ objects: (proj.objects || []).filter(o => !o.clone), scenes: proj.scenes || [{ id: 's1', name: '장면 1' }] });
+    const project = JSON.stringify({ objects: (proj.objects || []).filter(o => !o.clone), scenes: proj.scenes || [{ id: 's1', name: '장면 1' }], ...(HI ? { level: 'hi' } : {}) });
     try {
       await STORE.save(id, { design: setup.design, name: setup.name, msg: setup.msg, face: setup.face || '', cls, no, project });
       localStorage.setItem(CARDID, id);

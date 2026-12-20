@@ -85,10 +85,11 @@ main { position: relative; z-index: 1; width: 100%; max-width: 760px; display: f
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="engine/js/assets.js?v=1"></script>
 <script src="engine/js/assets2.js?v=1"></script>
-<script src="engine/js/stage.js?v=1"></script>
-<script src="engine/js/runtime.js?v=1"></script>
+<script src="engine/js/stage.js?v=2"></script>
+<script src="engine/js/runtime.js?v=2"></script>
+<script src="engine/js/sfx.js?v=1"></script>
 <script src="art.js?v=2"></script>
-<script src="cardart.js?v=6"></script>
+<script src="cardart.js?v=7"></script>
 <script src="music.js?v=2"></script>
 <script src="store.js?v=1"></script>
 <script>
@@ -164,8 +165,10 @@ main { position: relative; z-index: 1; width: 100%; max-width: 760px; display: f
     if (!app.running || shown) return;
     const log = app.runtime.log, now = performance.now();
     if (log.some(e => e.type === 'signal')) { if (!openAt) openAt = now; if (now - openAt > 5200) showLetter(); return; }
-    if (log.some(e => e.type === 'click')) {
+    if (log.some(e => e.type === 'click' || e.type === 'mouse')) {
       if (!clickAt) clickAt = now;
+      // 고학년 카드는 학생이 짠 코드를 그대로 보여 주고, 편지는 조금 뒤에 띄운다
+      if (proj.level === 'hi') { if (now - clickAt > 8000) showLetter(); return; }
       if (now - clickAt > 700) {
         for (const o of app.objects) o.visible = o.asset !== 'card_cover' && o.asset !== 'card_dark';
         log.push({ type: 'signal', sig: 'open' }); app.stage.dirty = true;
