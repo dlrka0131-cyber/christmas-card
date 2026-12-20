@@ -89,7 +89,7 @@ main { position: relative; z-index: 1; width: 100%; max-width: 760px; display: f
 <script src="engine/js/runtime.js?v=1"></script>
 <script src="art.js?v=2"></script>
 <script src="cardart.js?v=6"></script>
-<script src="music.js?v=1"></script>
+<script src="music.js?v=2"></script>
 <script src="store.js?v=1"></script>
 <script>
 (async function () {
@@ -175,7 +175,7 @@ main { position: relative; z-index: 1; width: 100%; max-width: 760px; display: f
 
   // 음악: 휴대폰은 화면을 누른 뒤에만 소리가 나요 → 표지를 누르는 순간 시작
   const snd = $('#sound');
-  $('#stage').addEventListener('pointerdown', () => MUSIC.start());
+  ['pointerup', 'touchend', 'click'].forEach(ev => $('#stage').addEventListener(ev, () => MUSIC.start()));
   snd.onclick = e => { e.stopPropagation(); MUSIC.setOn(!MUSIC.on); snd.classList.toggle('off', !MUSIC.on); snd.setAttribute('aria-label', MUSIC.on ? '음악 끄기' : '음악 켜기'); };
 
   $('#loading').remove();
