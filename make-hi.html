@@ -142,8 +142,8 @@
 <div class="send" id="sendBox" hidden>
   <div class="send-card">
     <h2>선생님께 보내기</h2>
-    <p>몇 반 몇 번인지 써요.</p>
-    <div class="send-row"><label><input id="inCls" type="number" min="1" max="20"> 반</label><label><input id="inNo" type="number" min="1" max="40"> 번</label></div>
+    <p>선생님이 알아볼 수 있게 <b>내 이름</b>을 한 번 더 써요.</p>
+    <div class="send-row"><label>이름 <input id="inWho" maxlength="10" placeholder="예: 김하은" autocomplete="off" style="width:180px"></label></div>
     <p class="send-msg" id="sendMsg"></p>
     <div class="send-nav"><button class="back" id="sendCancel">닫기</button><button class="go" id="sendOk">보내기</button></div>
   </div>
@@ -167,7 +167,7 @@
 <script src="store.js?v=15"></script>
 <script>window.CARD_LEVEL = 'hi';</script>
 <script src="xmas-hi.js?v=1"></script>
-<script src="make.js?v=15"></script>
+<script src="make.js?v=16"></script>
 <script src="engine/js/app.js?v=15"></script>
 </body>
 </html>

@@ -121,21 +121,20 @@
   const sendBox = $('#sendBox');
   $('#btnSend').onclick = () => {
     if (window.app && app.running) app.setRunning(false);
-    const s = JSON.parse(localStorage.getItem('xmascard.who') || '{}');
-    $('#inCls').value = s.cls || ''; $('#inNo').value = s.no || '';
+    $('#inWho').value = localStorage.getItem('xmascard.whoName') || '';
     $('#sendMsg').innerHTML = ''; $('#sendOk').disabled = false; sendBox.hidden = false;
   };
   $('#sendCancel').onclick = () => sendBox.hidden = true;
   $('#sendOk').onclick = async () => {
-    const cls = +$('#inCls').value, no = +$('#inNo').value;
-    if (!cls || !no) { $('#sendMsg').textContent = '반과 번호를 모두 써요.'; return; }
-    localStorage.setItem('xmascard.who', JSON.stringify({ cls, no }));
+    const who = $('#inWho').value.trim().slice(0, 10);
+    if (!who) { $('#sendMsg').textContent = '이름을 써요.'; return; }
+    localStorage.setItem('xmascard.whoName', who);
     $('#sendOk').disabled = true; $('#sendMsg').textContent = '보내는 중이에요…';
     const id = localStorage.getItem(CARDID) || STORE.newId();
     const proj = JSON.parse(localStorage.getItem(PROJECT) || '{}');
-    const project = JSON.stringify({ objects: (proj.objects || []).filter(o => !o.clone), scenes: proj.scenes || [{ id: 's1', name: '장면 1' }], ...(HI ? { level: 'hi' } : {}) });
+    const project = JSON.stringify({ objects: (proj.objects || []).filter(o => !o.clone), scenes: proj.scenes || [{ id: 's1', name: '장면 1' }], ...(HI ? { level: 'hi' } : {}), who });
     try {
-      await STORE.save(id, { design: setup.design, name: setup.name, msg: setup.msg, face: setup.face || '', cls, no, project });
+      await STORE.save(id, { design: setup.design, name: setup.name, msg: setup.msg, face: setup.face || '', project });
       localStorage.setItem(CARDID, id);
       $('#sendMsg').innerHTML = `<b class="ok">선생님께 보냈어요!</b> <a href="view.html?c=${id}" target="_blank">내 카드 미리 보기</a>`;
     } catch (e) {

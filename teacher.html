@@ -45,6 +45,7 @@ td .b { padding: 7px 12px; margin-right: 4px; }
 .thumb .no { position: absolute; left: 10px; top: 10px; z-index: 1; background: #fff; color: #1f4d3a; font-weight: 800; font-size: 15px; padding: 3px 10px; border-radius: 99px; }
 .thumb .play { position: absolute; right: 10px; bottom: 10px; z-index: 1; background: rgba(255,255,255,.92); color: #1f4d3a; font-weight: 800; font-size: 13px; padding: 5px 11px; border-radius: 99px; }
 .tile .info { padding: 10px 14px 4px; }
+.lvsel button { font-size: 16px; padding: 9px 18px; }
 .thumb .lv { position: absolute; right: 10px; top: 10px; z-index: 1; background: #e0443e; color: #fff; font-weight: 800; font-size: 13px; padding: 3px 9px; border-radius: 99px; }
 .lv-t { display: inline-block; background: #e0443e; color: #fff; font-size: 12px; font-weight: 800; padding: 1px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; }
 .tile .nm { font-weight: 800; font-size: 17px; }
@@ -76,10 +77,10 @@ td .b { padding: 7px 12px; margin-right: 4px; }
 
 <div class="wrap" id="panel" hidden>
   <div class="bar">
-    <select id="selCls"></select>
-    <span class="cnt" id="cnt"></span>
+    <div class="views lvsel" id="lvSel"><button data-lv="lo" class="on">저학년</button><button data-lv="hi">고학년</button></div>
+    <span class="cnt" id="cnt" hidden></span>
     <div class="views"><button id="vGal" class="on">그림으로 보기</button><button id="vTab">표로 보기</button></div>
-    <button class="danger" id="btnDelAll">이 반 카드 모두 지우기</button>
+    <button class="danger" id="btnDelAll">저학년 카드 모두 지우기</button>
   </div>
   <label class="tpl-l">보낼 문자 (이름·주소는 자동으로 바뀌어요)</label>
   <textarea class="tpl" id="tpl" rows="3">[도토리 코딩] {이름}이가 수업 시간에 직접 코딩해서 만든 크리스마스 카드예요. 눌러서 열어 보세요!
@@ -101,6 +102,11 @@ td .b { padding: 7px 12px; margin-right: 4px; }
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="store.js?v=1"></script>
 <script>
+let lv = 'lo';
+const LVN = () => (lv === 'hi' ? '고학년' : '저학년');
+const proj = c => { try { return JSON.parse(c.project || '{}'); } catch (e) { return {}; } };
+const who = c => proj(c).who || (c.cls ? `${c.cls}반 ${c.no}번` : '이름 없음');
+const lvCards = () => cards.filter(c => isHi(c) === (lv === 'hi')).sort((a, b) => who(a).localeCompare(who(b), 'ko'));
 const isHi = c => { try { return JSON.parse(c.project || '{}').level === 'hi'; } catch (e) { return false; } };
 const $ = s => document.querySelector(s);
 const PAGE = { night: ['#16214a', '#2c4383'], room: ['#7a1f1d', '#b8322f'], sky: ['#2a1b52', '#5a3d8f'], candy: ['#e76a8c', '#ff9fb8'] };
@@ -129,24 +135,21 @@ auth.onAuthStateChanged(async u => {
 });
 async function load() {
   try { cards = await STORE.list(); } catch (e) { $('#rows').innerHTML = `<tr><td colspan="6" class="empty">카드를 불러오지 못했어요 (${esc(e.code)})</td></tr>`; return; }
-  const cls = [...new Set(cards.map(c => c.cls))].sort((a, b) => a - b);
-  const keep = $('#selCls').value;
-  $('#selCls').innerHTML = cls.map(c => `<option value="${c}">${c}반</option>`).join('') || '<option value="">아직 없음</option>';
-  if (cls.map(String).includes(keep)) $('#selCls').value = keep;
   render();
 }
 function render() {
-  const cl = +$('#selCls').value;
-  const list = cards.filter(c => c.cls === cl).sort((a, b) => a.no - b.no);
+  const list = lvCards();
+  for (const b of document.querySelectorAll('#lvSel button')) { const n = cards.filter(c => isHi(c) === (b.dataset.lv === 'hi')).length; b.classList.toggle('on', b.dataset.lv === lv); b.textContent = `${b.dataset.lv === 'hi' ? '고학년' : '저학년'} ${n}장`; }
+  $('#btnDelAll').textContent = `${LVN()} 카드 모두 지우기`;
   $('#cnt').textContent = `${list.length}장`;
   $('#rows').innerHTML = list.length ? list.map(c => `<tr data-id="${c.id}">
-    <td><b>${c.no}번</b></td><td class="face">${c.face ? `<img src="${c.face}" alt="">` : ''}</td><td>${esc(c.name)}${isHi(c) ? '<span class="lv-t">고학년</span>' : ''}</td>
+    <td><b>${who(c)}</b></td><td class="face">${c.face ? `<img src="${c.face}" alt="">` : ''}</td><td>${esc(c.name)}${isHi(c) ? '<span class="lv-t">고학년</span>' : ''}</td>
     <td class="msg">${esc(c.msg)}</td><td>${DESIGN[c.design] || ''}</td>
     <td style="white-space:nowrap"><button class="b copy">문자 복사</button><button class="b open">열어 보기</button><button class="b del">지우기</button></td></tr>`).join('')
     : '<tr><td colspan="6" class="empty">아직 보낸 카드가 없어요</td></tr>';
   shown = list;
   $('#gal').innerHTML = list.length ? list.map((c, i) => { const g = PAGE[c.design] || PAGE.night; return `<div class="tile" data-id="${c.id}">
-    <div class="thumb" data-i="${i}" style="background:linear-gradient(160deg,${g[1]},${g[0]})"><span class="no">${c.no}번</span>${isHi(c) ? '<span class="lv">고학년</span>' : ''}<img class="ph" src="${c.face || FACE0}" alt=""><span class="play">눌러서 보기</span></div>
+    <div class="thumb" data-i="${i}" style="background:linear-gradient(160deg,${g[1]},${g[0]})"><span class="no">${who(c)}</span>${isHi(c) ? '<span class="lv">고학년</span>' : ''}<img class="ph" src="${c.face || FACE0}" alt=""><span class="play">눌러서 보기</span></div>
     <div class="info"><div class="nm">${esc(c.name)}</div><div class="ms">${esc(c.msg)}</div></div>
     <div class="acts"><button class="b copy">문자 복사</button><button class="b open">열어 보기</button></div></div>`; }).join('')
     : '<div class="empty" style="grid-column:1/-1">아직 보낸 카드가 없어요</div>';
@@ -165,7 +168,7 @@ $('#gal').onclick = async e => {
 // 휴대폰 모양 미리 보기: 부모님이 보는 화면 그대로, 화살표로 다음 학생
 function openModal(i) {
   mi = i; const c = shown[i]; if (!c) return;
-  $('#modal').hidden = false; $('#mCap').textContent = `${c.no}번 ${c.name}`;
+  $('#modal').hidden = false; $('#mCap').textContent = `${who(c)} ${c.name}`;
   $('#mFrame').src = link(c.id);
   $('#mPrev').disabled = i <= 0; $('#mNext').disabled = i >= shown.length - 1;
   $('#mCopy').textContent = '문자 복사'; $('#mCopy').classList.remove('done');
@@ -177,17 +180,17 @@ $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
 $('#mCopy').onclick = e => copyFor(shown[mi], e.target);
 $('#mOpen').onclick = () => window.open(link(shown[mi].id), '_blank');
 document.addEventListener('keydown', e => { if ($('#modal').hidden) return; if (e.key === 'Escape') closeModal(); if (e.key === 'ArrowLeft' && mi > 0) openModal(mi - 1); if (e.key === 'ArrowRight' && mi < shown.length - 1) openModal(mi + 1); });
-$('#selCls').onchange = render;
+$('#lvSel').onclick = e => { const b = e.target.closest('[data-lv]'); if (b) { lv = b.dataset.lv; render(); } };
 $('#rows').onclick = async e => {
   const tr = e.target.closest('tr[data-id]'); if (!tr) return;
   const c = cards.find(x => x.id === tr.dataset.id);
   if (e.target.classList.contains('copy')) copyFor(c, e.target);
   if (e.target.classList.contains('open')) window.open(link(c.id), '_blank');
-  if (e.target.classList.contains('del') && confirm(`${c.no}번 ${c.name} 카드를 지울까요? 되돌릴 수 없어요.`)) { await STORE.remove(c.id); await load(); }
+  if (e.target.classList.contains('del') && confirm(`${who(c)} ${c.name} 카드를 지울까요? 되돌릴 수 없어요.`)) { await STORE.remove(c.id); await load(); }
 };
 $('#btnDelAll').onclick = async () => {
-  const cl = +$('#selCls').value, list = cards.filter(c => c.cls === cl);
-  if (!list.length || !confirm(`${cl}반 카드 ${list.length}장을 모두 지울까요? 되돌릴 수 없어요.`)) return;
+  const list = lvCards();
+  if (!list.length || !confirm(`${LVN()} 카드 ${list.length}장을 모두 지울까요? 되돌릴 수 없어요.`)) return;
   for (const c of list) await STORE.remove(c.id);
   await load();
 };
