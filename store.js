@@ -21,6 +21,8 @@
     save: (id, card) => fs().collection(COL).doc(id).set({ ...card, updated: firebase.firestore.FieldValue.serverTimestamp() }),
     get: async id => { const d = await fs().collection(COL).doc(id).get(); return d.exists ? d.data() : null; },
     list: async () => (await fs().collection(COL).get()).docs.map(d => ({ id: d.id, ...d.data() })),
+    // 새 카드가 들어오면 바로 알려 줌 (돌려주는 함수를 부르면 그만 지켜봄)
+    watch: (onCards, onError) => fs().collection(COL).onSnapshot(q => onCards(q.docs.map(d => ({ id: d.id, ...d.data() }))), onError),
     remove: id => fs().collection(COL).doc(id).delete(),
     auth: () => { fs(); return firebase.auth(); },
     viewUrl: id => new URL('view.html?c=' + id, location.href).href
