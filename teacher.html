@@ -14,7 +14,7 @@ header h1 { font: 24px 'CookieRunBlack'; margin: 0; }
 header .sp { flex: 1; }
 button { font-family: inherit; cursor: pointer; border: 0; border-radius: 10px; font-weight: 700; }
 .ghost { background: rgba(255,255,255,.15); color: #fff; padding: 8px 14px; }
-.wrap { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.wrap { max-width: 1900px; margin: 0 auto; padding: 24px; }
 .login { max-width: 360px; margin: 80px auto; background: #fff; border-radius: 18px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,.08); display: grid; gap: 12px; }
 .login input { font: 600 17px 'Pretendard'; padding: 10px 14px; border: 2px solid #e5dccb; border-radius: 10px; }
 .login button { background: #e0443e; color: #fff; padding: 12px; font-size: 17px; }
@@ -37,7 +37,11 @@ td .b { padding: 7px 12px; margin-right: 4px; }
 .views { display: flex; background: #fff; border: 2px solid #e5dccb; border-radius: 12px; overflow: hidden; }
 .views button { background: #fff; color: #7a6a5a; padding: 8px 14px; border-radius: 0; }
 .views button.on { background: #1f4d3a; color: #fff; }
-.gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; margin-top: 16px; }
+.gal { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+/* 좁은 화면에서는 칸 수를 줄여요 */
+@media (max-width: 1500px) { .gal { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .gal { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .gal { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .tile { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.07); display: flex; flex-direction: column; }
 .thumb { position: relative; aspect-ratio: 16 / 10; cursor: pointer; display: grid; place-items: center; color: #fff; overflow: hidden; }
 .thumb::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 20% 20%, rgba(255,255,255,.25) 0 2px, transparent 3px) 0 0 / 26px 26px; }
@@ -61,6 +65,15 @@ td .b { padding: 7px 12px; margin-right: 4px; }
 .mclose { position: absolute; top: 18px; right: 22px; background: #fff; color: #1f4d3a; padding: 10px 16px; font-size: 16px; }
 .mside { display: flex; flex-direction: column; gap: 10px; }
 .mside .b { padding: 12px 16px; font-size: 15px; }
+.gal .thumb .ph { width: 62%; height: auto; aspect-ratio: 1; max-width: 86px; border-width: 3px; }
+.gal .thumb .no { left: 6px; top: 6px; font-size: 13px; padding: 2px 8px; }
+.gal .thumb .lv { right: 6px; top: 6px; font-size: 11px; padding: 2px 7px; }
+.gal .thumb .play { display: none; }
+.gal .info { padding: 8px 9px 2px; }
+.gal .nm { font-size: 15px; white-space: nowrap; overflow: hidden; }
+.gal .ms { font-size: 12px; min-height: 35px; }
+.gal .acts { gap: 4px; padding: 7px 7px 9px; }
+.gal .acts .b { padding: 7px 0; margin: 0; font-size: 12px; white-space: nowrap; }
 [hidden] { display: none !important; }
 </style>
 </head>
