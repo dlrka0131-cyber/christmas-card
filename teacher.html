@@ -96,8 +96,8 @@ td .b { padding: 7px 12px; margin-right: 4px; }
     <div class="views"><button id="vGal" class="on">그림으로 보기</button><button id="vTab">표로 보기</button></div>
     <button class="danger" id="btnDelAll">이 화면 카드 모두 지우기</button>
   </div>
-  <label class="tpl-l">보낼 문자 (이름·주소는 자동으로 바뀌어요)</label>
-  <textarea class="tpl" id="tpl" rows="3">[도토리 코딩] {이름}이가 수업 시간에 직접 코딩해서 만든 크리스마스 카드예요. 눌러서 열어 보세요!
+  <label class="tpl-l">보낼 문자 (학교·이름·주소는 자동으로 바뀌어요)</label>
+  <textarea class="tpl" id="tpl" rows="3">[{학교} 코딩부] {이름}이가 수업 시간에 직접 코딩해서 만든 크리스마스 카드예요. 눌러서 열어 보세요!
 {주소}</textarea>
   <div class="gal" id="gal"></div>
   <table id="tab" hidden><thead><tr><th>번호</th><th></th><th>이름</th><th>편지</th><th>디자인</th><th></th></tr></thead><tbody id="rows"></tbody></table>
@@ -140,7 +140,7 @@ const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const link = id => new URL('view.html?c=' + id, location.href).href;
 function text(c) {
   const n = c.name || '';
-  return $('#tpl').value.replace(/\{이름\}이가/g, n + (hasB(n) ? '이가' : '가')).replace(/\{이름\}/g, n).replace(/\{주소\}/g, link(c.id));
+  return $('#tpl').value.replace(/\{이름\}이가/g, n + (hasB(n) ? '이가' : '가')).replace(/\{이름\}/g, n).replace(/\{주소\}/g, link(c.id)).replace(/\{학교\}/g, schoolOf(c));
 }
 $('#btnIn').onclick = async () => {
   $('#err').textContent = '';
