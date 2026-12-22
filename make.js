@@ -1,10 +1,17 @@
 // 카드 준비 창(카드 고르기 → 사진 → 편지)과 선생님께 보내기
 (function () {
   const $ = s => document.querySelector(s);
-  const HI = window.CARD_LEVEL === 'hi', PRE = HI ? 'xmascard-hi.' : 'xmascard.';
+  const HI = window.CARD_LEVEL === 'hi', PRE = HI ? 'xmascard-hi2.' : 'xmascard.';
   const SETUP = PRE + 'setup', PROJECT = PRE + 'project', CARDID = PRE + 'id';
   window.SAVE_KEY = PROJECT;
   window.RESET_KEYS = [SETUP, CARDID];
+  // 학교: 첫 화면(index.html)에서 고른 것. 안 골랐으면 첫 화면으로.
+  const asked = new URLSearchParams(location.search).get('s');
+  const school = SCHOOLS.includes(asked) ? asked : localStorage.getItem('xmascard.school');
+  if (!SCHOOLS.includes(school)) { location.replace('index.html'); return; }
+  localStorage.setItem('xmascard.school', school);
+  $('.lesson-no').textContent += ' · ' + school;
+  $('#sendSchool').textContent = school;
   const IDEAS = [
     '엄마 아빠랑 ______ 할 때 제일 행복해요.',
     '올해 엄마 아빠한테 제일 고마웠던 날은 ______',
@@ -102,7 +109,7 @@
   // ---------- 엔진 시작 전 준비 ----------
   window.READY = new Promise(resolve => {
     const go = () => {
-      if (!localStorage.getItem(PROJECT)) localStorage.setItem(PROJECT, JSON.stringify({ objects: CARD.initialObjects({ blank: HI }), selectedId: 'k_cover', step: 0, scenes: [{ id: 's1', name: '장면 1' }], scene: 's1' }));
+      if (!localStorage.getItem(PROJECT)) localStorage.setItem(PROJECT, JSON.stringify({ objects: CARD.initialObjects(), selectedId: 'k_cover', step: 0, scenes: [{ id: 's1', name: '장면 1' }], scene: 's1' }));
       resolve();
     };
     if (setup) CARD.build(setup).then(go);
@@ -132,7 +139,7 @@
     $('#sendOk').disabled = true; $('#sendMsg').textContent = '보내는 중이에요…';
     const id = localStorage.getItem(CARDID) || STORE.newId();
     const proj = JSON.parse(localStorage.getItem(PROJECT) || '{}');
-    const project = JSON.stringify({ objects: (proj.objects || []).filter(o => !o.clone), scenes: proj.scenes || [{ id: 's1', name: '장면 1' }], ...(HI ? { level: 'hi' } : {}), who });
+    const project = JSON.stringify({ objects: (proj.objects || []).filter(o => !o.clone), scenes: proj.scenes || [{ id: 's1', name: '장면 1' }], ...(HI ? { level: 'hi' } : {}), school, who });
     try {
       await STORE.save(id, { design: setup.design, name: setup.name, msg: setup.msg, face: setup.face || '', project });
       localStorage.setItem(CARDID, id);

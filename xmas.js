@@ -61,7 +61,7 @@
         openRun(() => bright() && me() && me().visible, '불이 켜지고 내가 나타났어요!'), stop(),
       ]),
       pop('카드 완성!', '이제 마음껏 꾸며요', [], '좋아요!'),
-      final('크리스마스 카드', [
+      window.FREE ? final('크리스마스 카드', FREE.ideas(g), FREE.toolbox, { msg: FREE.msg, glow: () => [] }) : final('크리스마스 카드', [
         idea('반짝이 별', () => `${C.ADD}로 <b>반짝이 별</b>을 넣고, 전구처럼 <b>다음 모양으로 바꾸기</b>로 반짝이게 해 볼까요?`, 'set_costume'),
         idea('트리 불빛', () => `<b>트리</b>나 <b>장식볼</b>을 넣고 <b>색깔 효과</b>로 계속 색이 바뀌게 해 볼까요?`, 'add_effect'),
         idea('루돌프 달리기', () => `<b>루돌프</b>를 넣고 <b>계속 반복하기</b>로 화면을 가로질러 달리게 해 볼까요?`, 'repeat_forever'),
@@ -76,5 +76,5 @@
   }
 
   const KIT = ['x_snowman', 'x_rudolph', 'x_tree', 'x_bell', 'x_ball', 'x_candle', 'x_heart', 'x_sparkle', 'x_ginger', 'x_flake', 'card_star', 'sock', 'gift', 'cane', 'star'];
-  window.LESSON = { id: 'xmascard', title: '크리스마스 카드', toolbox: TB, scenes: true, kit: KIT, steps };
+  window.LESSON = { id: window.FREE ? 'xmascard-hi' : 'xmascard', title: '크리스마스 카드', toolbox: TB, scenes: true, kit: KIT, steps };
 })();

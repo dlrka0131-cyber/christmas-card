@@ -10,16 +10,12 @@
 /* 고학년 자유 코딩 */
 .blk.sound { background: #7cc242; } .c-cat.sound::before { background: #7cc242; }
 .guide-msg .blk { font-size: 18px; padding: 2px 10px; border-radius: 8px; }
-.sc-text .mission { font-size: 26px; line-height: 1.6; color: #fff6dc; margin: 0 0 10px; text-align: left; }
-.sc-text .mission b { color: #ffd76a; }
-.sc-text .mission-sub { font-size: 18px; color: #d9eadf; margin: 0; }
-.sc-text .mission-sub b { color: #ffd76a; }
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="logo">도토리 코딩</div>
-  <div class="lesson-name"><span class="lesson-no">고학년</span> 크리스마스 카드 · 자유 코딩</div>
+  <div class="lesson-name"><span class="lesson-no">고학년</span> 크리스마스 카드</div>
   <div class="top-actions">
     <button id="btnEditCard" class="ghost">카드·사진·편지 고치기</button>
     <button id="btnSend" class="send-btn">선생님께 보내기</button>
@@ -141,7 +137,7 @@
 <!-- 선생님께 보내기 -->
 <div class="send" id="sendBox" hidden>
   <div class="send-card">
-    <h2>선생님께 보내기</h2>
+    <h2><span id="sendSchool"></span> 선생님께 보내기</h2>
     <p>선생님이 알아볼 수 있게 <b>내 이름</b>을 한 번 더 써요.</p>
     <div class="send-row"><label>이름 <input id="inWho" maxlength="10" placeholder="예: 김하은" autocomplete="off" style="width:180px"></label></div>
     <p class="send-msg" id="sendMsg"></p>
@@ -165,9 +161,11 @@
 <script src="art.js?v=15"></script>
 <script src="cardart.js?v=15"></script>
 <script src="store.js?v=15"></script>
+<script src="schools.js?v=1"></script>
 <script>window.CARD_LEVEL = 'hi';</script>
-<script src="xmas-hi.js?v=1"></script>
-<script src="make.js?v=16"></script>
+<script src="xmas-hi.js?v=17"></script>
+<script src="xmas.js?v=17"></script>
+<script src="make.js?v=17"></script>
 <script src="engine/js/app.js?v=15"></script>
 </body>
 </html>
