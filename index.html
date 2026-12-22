@@ -15,18 +15,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #172947; }
 .scene { position: absolute; inset: 0; background-size: 100% 100%; }
 #sc { background-image: url(img/start_school_wide.webp); }
 #gr { background-image: url(img/start_grade_wide.webp); }
-/* 누르는 자리: 같은 그림을 잘라 넣어 올리면 상자·양말이 쑥 올라와요 */
+/* 누르는 자리: 그림은 그대로 두고, 마우스를 올리면 위에 화살표가 통통 튀어요 */
 .spot { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); height: calc(var(--h) * 1%);
-  border: 0; padding: 0; background: none; cursor: pointer; display: block; transition: transform .15s, filter .15s; }
-.spot i { position: absolute; inset: 0; background: var(--img) no-repeat;
-  background-size: calc(10000% / var(--w)) calc(10000% / var(--h));
-  background-position: calc(var(--x) / (100 - var(--w)) * 100%) calc(var(--y) / (100 - var(--h)) * 100%);
-  clip-path: polygon(17% 7%, 25% 0, 36% 1%, 50% 12%, 64% 1%, 75% 0, 83% 7%, 84% 18%, 97% 18%, 100% 23%, 100% 43%, 97% 47%, 96% 97%, 92% 100%, 8% 100%, 4% 97%, 3% 47%, 0 43%, 0 23%, 3% 18%, 16% 18%); }
-.spot:hover, .spot:focus-visible { outline: 0; transform: translateY(-2%) scale(1.05); filter: drop-shadow(0 0 4px #fff3b0) drop-shadow(0 0 16px rgba(255, 220, 110, .85)); }
-.spot:active { transform: translateY(0) scale(1.01); }
-#sc .spot { --img: url(img/start_school_wide.webp); --y: 46.17; --w: 15.7; --h: 40.35; }
-#gr .spot { --img: url(img/start_grade_wide.webp); --y: 51.15; --w: 14.06; --h: 43; }
-#gr .spot i { clip-path: polygon(14% 13%, 20% 9%, 78% 9%, 85% 1%, 96% 0, 100% 5%, 95% 15%, 98% 31%, 91% 36%, 93% 55%, 94% 70%, 89% 85%, 72% 95%, 39% 100%, 16% 99%, 4% 92%, 0 80%, 7% 69%, 23% 59%, 24% 35%, 13% 32%, 13% 15%); }
+  border: 0; padding: 0; background: none; cursor: pointer; display: block; outline: 0; }
+.spot::after { content: ''; position: absolute; left: 39%; width: 22%; aspect-ratio: 50 / 42; top: var(--top); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 42'%3E%3Cpath d='M9 4h32q7 0 3 6L29 35q-4 6-8 0L6 10q-4-6 3-6z' fill='%23ffd23f' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .45)); pointer-events: none; opacity: 0; }
+.spot:hover::after, .spot:focus-visible::after { opacity: 1; animation: bob .7s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(-12%); } to { transform: translateY(18%); } }
+#sc .spot { --top: -6%; --y: 46.17; --w: 15.7; --h: 40.35; }
+#gr .spot { --top: -3%; --y: 51.15; --w: 14.06; --h: 43; }
 .top { position: absolute; left: 1.6%; bottom: 2.5%; display: flex; gap: 10px; align-items: center; font-family: 'CookieRunBlack', sans-serif; }
 .top button, .top b { font: inherit; font-size: clamp(16px, 1.3vw, 24px); border-radius: 99px; padding: .45em 1em; }
 .top button { border: 3px solid #c8312c; background: #fffaf0; color: #c8312c; cursor: pointer; }
@@ -40,12 +37,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #172947; }
 <main class="stage">
   <h1 class="sr">크리스마스 카드 만들기</h1>
   <div class="scene" id="sc">
-    <button class="spot" data-s="학동초" style="--x:32.97" aria-label="학동초"><i></i></button>
-    <button class="spot" data-s="반월초" style="--x:51.3" aria-label="반월초"><i></i></button>
+    <button class="spot" data-s="학동초" style="--x:32.97" aria-label="학동초"></button>
+    <button class="spot" data-s="반월초" style="--x:51.3" aria-label="반월초"></button>
   </div>
   <div class="scene" id="gr" hidden>
-    <a class="spot" id="lo" style="--x:35.2" aria-label="1~2학년"><i></i></a>
-    <a class="spot" id="hi" style="--x:50.52" aria-label="3~6학년"><i></i></a>
+    <a class="spot" id="lo" style="--x:35.2" aria-label="1~2학년"></a>
+    <a class="spot" id="hi" style="--x:50.52" aria-label="3~6학년"></a>
     <div class="top"><button id="back">← 학교 다시 고르기</button><b id="name"></b></div>
   </div>
 </main>
