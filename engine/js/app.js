@@ -323,6 +323,7 @@
     });
     const last = items[items.length - 1];
     placeWhy(last);
+    if (window.FOCUS) FOCUS.draw(spotTargets, app);
     if (!last) { arrow.style.display = 'none'; return; }
     if (arrow.parentNode !== layer) layer.appendChild(arrow);
     const r = last.r, ds = last.el.dataset && last.el.dataset.side;
@@ -419,6 +420,8 @@
   };
 
   function guideTick() {
+    // 블록을 끌고 가는 동안에는 넘어가지 않는다 (꾸러미에 도로 놓으면 단계만 지나가 버린다)
+    if (ws.isDragging()) return;
     let s = steps[app.step];
     // 이미 해 둔 단계는 차례로 넘어간다
     for (let n = 0; n < 3 && s && s.check && !s.manual && !s.final; n++) {
@@ -453,7 +456,14 @@
     try { g = s.glow ? s.glow() : []; } catch (e) { console.warn(e); }
     if (s.card && !app.running) spotTargets = [];
     else if (!$('#modal').hidden && !s.modal) spotTargets = picks.length ? [$('#btnPick')] : [];
-    else { spotTargets = glowEls(g); spotTargets.soft = !!g.soft; }
+    else {
+      spotTargets = glowEls(g); spotTargets.soft = !!g.soft;
+      // 붙일 자리는 밝게만 하고 눌리지는 않게 (붙여 둔 블록이 떨어지지 않게)
+      spotTargets.dest = g.some(t => t.startsWith('block:')) ? glowEls(g.filter(t => /^(bid|binput):/.test(t))) : [];
+    }
+    // 자유 꾸미기에서는 모두 푼다
+    spotTargets.off = !!(s.final || s.card);
+    document.body.classList.toggle('fo-guided', !!LESSON.focus && !s.final);
   }
   let cardFor = null;
   function showCard(s) {

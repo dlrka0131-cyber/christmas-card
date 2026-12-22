@@ -76,5 +76,5 @@
   }
 
   const KIT = ['x_snowman', 'x_rudolph', 'x_tree', 'x_bell', 'x_ball', 'x_candle', 'x_heart', 'x_sparkle', 'x_ginger', 'x_flake', 'card_star', 'sock', 'gift', 'cane', 'star'];
-  window.LESSON = { id: window.FREE ? 'xmascard-hi' : 'xmascard', title: '크리스마스 카드', toolbox: TB, scenes: true, kit: KIT, steps };
+  window.LESSON = { id: window.FREE ? 'xmascard-hi' : 'xmascard', title: '크리스마스 카드', toolbox: TB, scenes: true, kit: KIT, focus: true, steps };
 })();

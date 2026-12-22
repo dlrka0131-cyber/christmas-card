@@ -165,3 +165,16 @@
 
 /* 오브젝트 고르기: 아주 큰 화살표 */
 .spot-arrow.big { width: 112px; height: 129px; filter: drop-shadow(0 4px 8px rgba(0,0,0,.35)); }
+
+/* 누를 곳만 밝게 (engine/js/focus.js) */
+.fo-shade, .fo-wall { position: fixed; inset: 0; }
+.fo-shade { z-index: 4000; background: rgba(12, 20, 40, .62); pointer-events: none; }
+.fo-wall { z-index: 4001; background: transparent; cursor: default; }
+.fo-tag { position: fixed; z-index: 5003; pointer-events: none; white-space: nowrap; background: #ff6a00; color: #fff; font: 800 20px 'Pretendard', sans-serif; padding: 5px 14px; border-radius: 99px; box-shadow: 0 4px 10px rgba(0,0,0,.3); }
+body.fo-nudge .spot, body.fo-nudge .fo-tag { animation: foNudge .5s; }
+@keyframes foNudge { 25% { transform: scale(1.14); } 50% { transform: scale(.95); } 75% { transform: scale(1.08); } }
+/* 안내 단계에서는 지우기·숨기기·잠그기·추가하기를 숨긴다 */
+body.fo-guided .obj-list .del, body.fo-guided .obj-list .ic, body.fo-guided #btnAdd { visibility: hidden; }
+
+/* 알림 글은 어둠 위에 */
+.toast { z-index: 5004; }
