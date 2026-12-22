@@ -8,13 +8,14 @@
 @font-face { font-family: 'CookieRunBlack'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_twelve@1.0/CookieRunOTF-Black00.woff') format('woff'); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #172947; }
-/* 화면 비율이 달라 남는 곳은 같은 그림을 흐리게 깔아요 */
-.fill { position: fixed; inset: -40px; background: url(img/start_school.webp) center / cover; filter: blur(22px) brightness(.85); }
-.stage { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; }
+/* 긴(21:9) 그림이 잘리지 않게: 화면에 다 넣고, 조금 모자라면 12%까지만 늘려 채워요. 그래도 남는 곳은 흐리게. */
+.fill { position: fixed; inset: -40px; background: url(img/start_school_wide.webp) center / cover; filter: blur(22px) brightness(.85); }
+.fill.gr { background-image: url(img/start_grade_wide.webp); }
+.stage { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(100vw, calc(100vh * 2.333 * 1.12)); height: min(100vh, calc(100vw / 2.333 * 1.12)); }
 .scene { position: absolute; inset: 0; background-size: 100% 100%; }
-#sc { background-image: url(img/start_school.webp); }
-#gr { background-image: url(img/start_grade.webp); }
-/* 선물 상자 누르는 자리: 같은 그림을 잘라 넣어 올리면 상자가 쑥 올라와요 */
+#sc { background-image: url(img/start_school_wide.webp); }
+#gr { background-image: url(img/start_grade_wide.webp); }
+/* 누르는 자리: 같은 그림을 잘라 넣어 올리면 상자·양말이 쑥 올라와요 */
 .spot { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); height: calc(var(--h) * 1%);
   border: 0; padding: 0; background: none; cursor: pointer; display: block; transition: transform .15s, filter .15s; }
 .spot i { position: absolute; inset: 0; background: var(--img) no-repeat;
@@ -23,8 +24,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #172947; }
   clip-path: polygon(17% 7%, 25% 0, 36% 1%, 50% 12%, 64% 1%, 75% 0, 83% 7%, 84% 18%, 97% 18%, 100% 23%, 100% 43%, 97% 47%, 96% 97%, 92% 100%, 8% 100%, 4% 97%, 3% 47%, 0 43%, 0 23%, 3% 18%, 16% 18%); }
 .spot:hover, .spot:focus-visible { outline: 0; transform: translateY(-2%) scale(1.05); filter: drop-shadow(0 0 4px #fff3b0) drop-shadow(0 0 16px rgba(255, 220, 110, .85)); }
 .spot:active { transform: translateY(0) scale(1.01); }
-#sc .spot { --img: url(img/start_school.webp); --y: 45.74; --w: 19.9; --h: 39.45; }
-#gr .spot { --img: url(img/start_grade.webp); --y: 45.74; --w: 21.05; --h: 39.45; }
+#sc .spot { --img: url(img/start_school_wide.webp); --y: 46.17; --w: 15.7; --h: 40.35; }
+#gr .spot { --img: url(img/start_grade_wide.webp); --y: 51.15; --w: 14.06; --h: 43; }
+#gr .spot i { clip-path: polygon(14% 13%, 20% 9%, 78% 9%, 85% 1%, 96% 0, 100% 5%, 95% 15%, 98% 31%, 91% 36%, 93% 55%, 94% 70%, 89% 85%, 72% 95%, 39% 100%, 16% 99%, 4% 92%, 0 80%, 7% 69%, 23% 59%, 24% 35%, 13% 32%, 13% 15%); }
 .top { position: absolute; left: 1.6%; bottom: 2.5%; display: flex; gap: 10px; align-items: center; font-family: 'CookieRunBlack', sans-serif; }
 .top button, .top b { font: inherit; font-size: clamp(16px, 1.3vw, 24px); border-radius: 99px; padding: .45em 1em; }
 .top button { border: 3px solid #c8312c; background: #fffaf0; color: #c8312c; cursor: pointer; }
@@ -38,23 +40,22 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #172947; }
 <main class="stage">
   <h1 class="sr">크리스마스 카드 만들기</h1>
   <div class="scene" id="sc">
-    <button class="spot" data-s="학동초" style="--x:17.7" aria-label="학동초"><i></i></button>
-    <button class="spot" data-s="바른초" style="--x:40" aria-label="바른초"><i></i></button>
-    <button class="spot" data-s="반월초" style="--x:62.4" aria-label="반월초"><i></i></button>
+    <button class="spot" data-s="학동초" style="--x:32.97" aria-label="학동초"><i></i></button>
+    <button class="spot" data-s="반월초" style="--x:51.3" aria-label="반월초"><i></i></button>
   </div>
   <div class="scene" id="gr" hidden>
-    <a class="spot" id="lo" style="--x:26.45" aria-label="저학년"><i></i></a>
-    <a class="spot" id="hi" style="--x:52.6" aria-label="고학년"><i></i></a>
+    <a class="spot" id="lo" style="--x:35.2" aria-label="1~2학년"><i></i></a>
+    <a class="spot" id="hi" style="--x:50.52" aria-label="3~6학년"><i></i></a>
     <div class="top"><button id="back">← 학교 다시 고르기</button><b id="name"></b></div>
   </div>
 </main>
 <script src="schools.js?v=1"></script>
 <script>
-// 학교 선물 상자를 누르면 학년 화면 (주소의 # 뒤에 학교를 적어 '뒤로 가기'도 돼요)
+// 학교 선물 상자를 누르면 학년 양말 화면 (주소의 # 뒤에 학교를 적어 '뒤로 가기'도 돼요)
 const $ = s => document.querySelector(s);
 function show() {
   const n = decodeURIComponent(location.hash.slice(1)), ok = SCHOOLS.includes(n);
-  $('#sc').hidden = ok; $('#gr').hidden = !ok;
+  $('#sc').hidden = ok; $('#gr').hidden = !ok; $('.fill').classList.toggle('gr', ok);
   if (!ok) return;
   const q = '?s=' + encodeURIComponent(n);
   $('#lo').href = 'make.html' + q; $('#hi').href = 'make-hi.html' + q; $('#name').textContent = n;
@@ -62,7 +63,7 @@ function show() {
 $('#sc').onclick = e => { const b = e.target.closest('[data-s]'); if (b) location.hash = encodeURIComponent(b.dataset.s); };
 $('#back').onclick = () => { location.hash = ''; };
 addEventListener('hashchange', show);
-new Image().src = 'img/start_grade.webp';
+new Image().src = 'img/start_grade_wide.webp';
 show();
 </script>
 </body>
