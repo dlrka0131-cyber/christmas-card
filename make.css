@@ -178,3 +178,28 @@ body.fo-guided .obj-list .del, body.fo-guided .obj-list .ic, body.fo-guided #btn
 
 /* 알림 글은 어둠 위에 */
 .toast { z-index: 5004; }
+
+/* 코드 한눈에 보기 */
+.sheet-btn { background: #e0443e; color: #fff; font-size: 20px; font-weight: 800; padding: 11px 22px; border-radius: 14px; box-shadow: 0 4px 0 #a92d29; }
+.sheet-btn[hidden] { display: none; }
+.sheet { position: fixed; inset: 0; z-index: 7000; background: rgba(10,25,18,.6); display: grid; place-items: center; }
+.sheet[hidden] { display: none; }
+.sheet-box { width: 97vw; height: 95vh; background: #fbfcfe; border: 4px solid #f3d27a; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; }
+.sheet-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 22px; background: #1d4d36; }
+.sheet-top h2 { margin: 0; color: #fff6dc; font: 800 26px 'Pretendard', sans-serif; }
+.sheet-close { background: #e0443e; color: #fff; font-size: 19px; font-weight: 800; padding: 9px 22px; border-radius: 12px; }
+.sheet-body { flex: 1; overflow: auto; padding: 14px 20px 10px; }
+.sheet-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
+.sheet-card { background: #fff; border: 2px solid #d5dfea; border-radius: 14px; padding: 10px 14px 14px; }
+.sheet-name { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 19px; color: #1f2a37; }
+.sheet-name img { width: 46px; height: 34px; object-fit: contain; background: #dfe8f3; border-radius: 6px; }
+.sheet-code { pointer-events: none; }
+.name-tip { color: #e0443e; font-size: 18px; font-weight: 800; }
+.sheet-top small { font-size: 17px; font-weight: 600; margin-left: 10px; opacity: .85; }
+.sheet-body .sheet-card { cursor: zoom-in; }
+.sheet-body .sheet-card:hover { border-color: #e0443e; }
+.sheet-big { position: fixed; inset: 0; background: rgba(10,25,18,.6); display: grid; place-items: center; cursor: zoom-out; }
+.sheet-big[hidden] { display: none; }
+.sheet-name i { font-style: normal; font-size: 15px; font-weight: 800; color: #fff; background: #2f8f4e; padding: 2px 10px; border-radius: 99px; }
+.sheet-card.more { background: #fff8f2; border-color: #f2c9b5; }
+.sheet-card.more .sheet-name i { background: #e0443e; }

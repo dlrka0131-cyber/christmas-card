@@ -18,7 +18,7 @@
   const part = (goal, list) => list.map(s => (s.card ? s : { ...s, goal }));
 
   function steps(app) {
-    const g = GUIDE(app), { C, pill, obj, blk, num, drop, run, stop, final, card, idea, who } = g;
+    const g = GUIDE(app), { C, pill, obj, blk, num, drop, run, stop, final, card } = g;
     // 팝업 하나에 한 단계: 이름표 + 한 문장 + 이번에 쓸 블록
     const pop = (badge, title, blocks = [], ok) => card({ badge, title, text: blocks.map(pill).join(''), ok });
     const cover = () => obj('card_cover'), me = () => obj('card_me'),
@@ -61,15 +61,9 @@
         openRun(() => bright() && me() && me().visible, '불이 켜지고 내가 나타났어요!'), stop(),
       ]),
       pop('카드 완성!', '이제 마음껏 꾸며요', [], '좋아요!'),
-      window.FREE ? final('크리스마스 카드', FREE.ideas(g), FREE.toolbox, { msg: FREE.msg, glow: () => [] }) : final('크리스마스 카드', [
-        idea('반짝이 별', () => `${C.ADD}로 <b>반짝이 별</b>을 넣고, 전구처럼 <b>다음 모양으로 바꾸기</b>로 반짝이게 해 볼까요?`, 'set_costume'),
-        idea('트리 불빛', () => `<b>트리</b>나 <b>장식볼</b>을 넣고 <b>색깔 효과</b>로 계속 색이 바뀌게 해 볼까요?`, 'add_effect'),
-        idea('루돌프 달리기', () => `<b>루돌프</b>를 넣고 <b>계속 반복하기</b>로 화면을 가로질러 달리게 해 볼까요?`, 'repeat_forever'),
-        idea('깜짝 선물', () => `<b>선물</b>을 넣고 눌렀을 때 <b>빙글빙글</b> 돌게 해 볼까요?`, 'when_object_click'),
-        idea('눈 내리기', () => `<b>눈 결정</b>을 넣고 <b>복제본</b>으로 눈이 펑펑 내리게 해 볼까요?`, 'create_clone'),
-        idea('2쪽 카드', () => `${C.PLUS}로 장면을 더 만들어서 <b>두 번째 쪽</b>을 만들어 볼까요?`)
-      ], EXT, {
-        msg: () => `<b>카드 완성!</b> 이제 <b>나만의 아이디어</b>로 꾸며요. 다 꾸몄으면 <b>선생님께 보내기</b>를 눌러요.`,
+      // 자유 꾸미기: 블록 안내·반짝임 없이, 코드는 '코드 한눈에 보기'(sheet.js)로만 보여 준다
+      final('크리스마스 카드', [], window.FREE ? FREE.toolbox : EXT, {
+        msg: () => `<b>카드 완성!</b> 이제 <b>스스로</b> 꾸며요. 다 꾸몄으면 <b>선생님께 보내기</b>를 눌러요.`,
         glow: () => []
       })
     ];

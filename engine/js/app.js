@@ -446,6 +446,12 @@
     if (s.goal && !s.card) html = `<span class="goal">${s.goal}</span>` + html;
     if (html !== lastMsg) { $('#guideMsg').innerHTML = html; lastMsg = html; $('#fsMsg').innerHTML = html; }
     $('#btnDone').hidden = !s.manual || !!s.card;
+    // 자유 꾸미기에서는 힌트·건너뛰기 대신 '코드 한눈에 보기' (처음 들어오면 한 번 저절로 열린다)
+    if ($('#btnSheet')) {
+      $('#btnSheet').hidden = !s.final; $('#btnHint').hidden = $('#btnNext').hidden = !!s.final;
+      if (s.final && !sheetShown) { sheetShown = true; SHEET.open(); }
+      if (!s.final) sheetShown = false;
+    }
     // 단계 사이 안내 팝업
     showCard(s.card && !app.running ? s : null);
     // 실행 중 장면이 바뀌면 장면 표시도 바꾼다
@@ -455,7 +461,7 @@
     let g = [];
     try { g = s.glow ? s.glow() : []; } catch (e) { console.warn(e); }
     if (s.card && !app.running) spotTargets = [];
-    else if (!$('#modal').hidden && !s.modal) spotTargets = picks.length ? [$('#btnPick')] : [];
+    else if (!$('#modal').hidden && !s.modal) spotTargets = picks.length && !s.final ? [$('#btnPick')] : [];
     else {
       spotTargets = glowEls(g); spotTargets.soft = !!g.soft;
       // 붙일 자리는 밝게만 하고 눌리지는 않게 (붙여 둔 블록이 떨어지지 않게)
@@ -465,7 +471,7 @@
     spotTargets.off = !!(s.final || s.card);
     document.body.classList.toggle('fo-guided', !!LESSON.focus && !s.final);
   }
-  let cardFor = null;
+  let cardFor = null, sheetShown = false;
   function showCard(s) {
     let el = $('#stepCard');
     if (!el) {
@@ -526,6 +532,7 @@
     $('#guideIdeas').onclick = e => { const b = e.target.closest('[data-idea]'); if (b) app.idea = +b.dataset.idea; guideTick(); };
     $('#btnPrev').onclick = () => go(app.step - 1);
     if ($('#btnHint')) $('#btnHint').onclick = () => app.hint();
+    if ($('#btnSheet')) $('#btnSheet').onclick = () => SHEET.open();
     $('#btnNext').onclick = () => go(app.step + 1);
     $('#btnReset').onclick = () => { if (confirm('지금까지 만든 것을 모두 지우고 처음부터 할까요?')) { localStorage.removeItem(KEY); (window.RESET_KEYS || []).forEach(k => localStorage.removeItem(k)); location.reload(); } };
     setInterval(guideTick, 300); guideTick();

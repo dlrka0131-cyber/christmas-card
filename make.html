@@ -5,7 +5,7 @@
 <title>도토리 코딩 · 크리스마스 카드 만들기</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="engine/css/style.css?v=15">
-<link rel="stylesheet" href="make.css?v=16">
+<link rel="stylesheet" href="make.css?v=20">
 </head>
 <body>
 <header class="topbar">
@@ -26,6 +26,7 @@
     <div class="guide-bar"><i id="guideFill"></i></div>
   </div>
   <div class="guide-actions">
+    <button id="btnSheet" class="sheet-btn" hidden>코드 한눈에 보기</button>
     <button id="btnDone" class="done" hidden>다 했어요</button>
     <button id="btnHint" class="hint" title="손가락이 어떻게 하는지 보여 줘요"><svg viewBox="0 0 20 20"><path d="M10 2a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.2 1.1 2V16h5v-1.2c0-.8.4-1.5 1.1-2A6 6 0 0 0 10 2z" fill="#fff"/><rect x="7.5" y="17" width="5" height="2" rx="1" fill="#fff"/></svg>힌트</button>
     <button id="btnPrev" class="mini" title="이전 단계">이전</button>
@@ -113,7 +114,7 @@
     <section class="wiz-page" data-p="2" hidden>
       <h1>엄마 아빠께 편지를 써요</h1>
       <div class="letter-form">
-        <label class="name-row">내 이름 <input id="inName" maxlength="6" placeholder="예: 하은" autocomplete="off"></label>
+        <label class="name-row">내 이름 <input id="inName" maxlength="6" placeholder="예: 하은" autocomplete="off"><span class="name-tip">성은 빼고 이름만 쓰세요</span></label>
         <div class="paper"><div class="paper-to">사랑하는 엄마 아빠에게</div><textarea id="inMsg" maxlength="90" placeholder="여기에 하고 싶은 말을 써요"></textarea><div class="paper-count"><span id="msgCount">0</span>/90</div></div>
         <div class="hint-row">
           <button class="hint" id="btnIdea"><svg viewBox="0 0 20 20"><path d="M10 2a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.2 1.1 2V16h5v-1.2c0-.8.4-1.5 1.1-2A6 6 0 0 0 10 2z" fill="#fff"/><rect x="7.5" y="17" width="5" height="2" rx="1" fill="#fff"/></svg>힌트</button>
@@ -133,8 +134,8 @@
 <div class="send" id="sendBox" hidden>
   <div class="send-card">
     <h2><span id="sendSchool"></span> 선생님께 보내기</h2>
-    <p>선생님이 알아볼 수 있게 <b>내 이름</b>을 한 번 더 써요.</p>
-    <div class="send-row"><label>이름 <input id="inWho" maxlength="10" placeholder="예: 김하은" autocomplete="off" style="width:180px"></label></div>
+    <p>선생님이 알아볼 수 있게 <b>내 이름</b>을 한 번 더 써요.<br><span class="name-tip">성은 빼고 이름만 쓰세요</span></p>
+    <div class="send-row"><label>이름 <input id="inWho" maxlength="10" placeholder="예: 하은" autocomplete="off" style="width:180px"></label></div>
     <p class="send-msg" id="sendMsg"></p>
     <div class="send-nav"><button class="back" id="sendCancel">닫기</button><button class="go" id="sendOk">보내기</button></div>
   </div>
@@ -156,9 +157,10 @@
 <script src="cardart.js?v=15"></script>
 <script src="store.js?v=15"></script>
 <script src="schools.js?v=1"></script>
-<script src="xmas.js?v=18"></script>
+<script src="xmas.js?v=19"></script>
 <script src="make.js?v=17"></script>
+<script src="sheet.js?v=4"></script>
 <script src="engine/js/focus.js?v=16"></script>
-<script src="engine/js/app.js?v=16"></script>
+<script src="engine/js/app.js?v=17"></script>
 </body>
 </html>
